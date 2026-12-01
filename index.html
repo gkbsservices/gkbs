@@ -59,25 +59,30 @@
       body * {
         visibility: hidden;
       }
-      #print-area, #print-area * {
+      #printable-report-sheet, #printable-report-sheet * {
         visibility: visible;
       }
-      #print-area {
+      #printable-report-sheet {
         position: absolute;
         left: 0;
         top: 0;
         width: 100%;
+        padding: 20px;
+        background: #ffffff !important;
+      }
+      .no-print {
+        display: none !important;
       }
     }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-qatar-700 selection:text-white">
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-qatar-700 selection:text-white flex flex-col min-h-screen">
 
   <!-- TOAST NOTIFICATION CONTAINER -->
   <div id="toast-container" class="fixed top-4 right-4 z-[100] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
   <!-- CONFIRMATION MODAL -->
-  <div id="confirm-modal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-[90] hidden items-center justify-center p-4">
+  <div id="confirm-modal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-[95] hidden items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
       <div class="flex items-center gap-3 text-red-600 mb-3">
         <div class="w-10 h-10 rounded-xl bg-red-50 flex items-center justify-center shrink-0">
@@ -94,8 +99,8 @@
   </div>
 
   <!-- LOGIN SCREEN (ONLY LOGIN ID / EMAIL & PASSWORD) -->
-  <div id="login-screen" class="min-h-screen flex items-center justify-center bg-gradient-to-br from-navy-950 via-navy-900 to-slate-900 p-4">
-    <div class="w-full max-w-md">
+  <div id="login-screen" class="min-h-screen flex flex-col items-center justify-center bg-gradient-to-br from-navy-950 via-navy-900 to-slate-900 p-4">
+    <div class="w-full max-w-md my-auto">
       <div class="bg-white rounded-3xl shadow-2xl overflow-hidden border border-slate-200/80">
         <div class="bg-navy-900 px-8 py-8 text-center relative overflow-hidden">
           <div class="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-qatar-700 via-rose-500 to-qatar-700"></div>
@@ -141,10 +146,11 @@
         </form>
       </div>
     </div>
+    <footer class="mt-6 text-center text-xs text-slate-400">by GKBS office</footer>
   </div>
 
   <!-- MAIN APPLICATION SHELL -->
-  <div id="app-shell" class="hidden min-h-screen flex flex-col lg:flex-row">
+  <div id="app-shell" class="hidden flex-1 flex flex-col lg:flex-row">
 
     <!-- Mobile Sidebar Backdrop -->
     <div id="sidebar-backdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-40 hidden lg:hidden"></div>
@@ -209,8 +215,16 @@
           <span id="badge-nav-audits" class="px-2 py-0.5 text-[11px] font-bold rounded-full bg-sky-500/20 text-sky-300">0</span>
         </button>
 
-        <div class="pt-4 mt-4 border-t border-slate-800/80">
-          <p class="px-3 text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-2">System &amp; Cloud</p>
+        <div class="pt-4 mt-4 border-t border-slate-800/80 space-y-1.5">
+          <p class="px-3 text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-2">System &amp; Actions</p>
+
+          <button onclick="switchTab('delete')" id="nav-delete" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-rose-300 hover:bg-rose-950/50 hover:text-rose-200 transition">
+            <span class="flex items-center gap-3">
+              <i data-lucide="trash-2" class="w-4 h-4 text-rose-400"></i>
+              <span>Delete Tab</span>
+            </span>
+          </button>
+
           <button onclick="openSetupModal()" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:bg-slate-800/70 hover:text-white transition">
             <i data-lucide="database" class="w-4 h-4 text-emerald-400"></i>
             <span>Supabase &amp; Free Limits</span>
@@ -358,8 +372,8 @@
           <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
             <div class="px-6 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h3 class="font-bold text-slate-900 text-base">Quick Company Vault Access</h3>
-                <p class="text-xs text-slate-500">Click any company to open documents, partners (QID/Passport), print files, or update audits</p>
+                <h3 class="font-bold text-slate-900 text-base">Quick Company Report &amp; Vault Access</h3>
+                <p class="text-xs text-slate-500">Click any company name or Full Report to view/download selective PDF report, documents, partners &amp; audits</p>
               </div>
               <button onclick="switchTab('companies')" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
                 Browse All 300+ Companies
@@ -453,11 +467,99 @@
           <div id="full-audits-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
         </section>
 
+        <!-- TAB 6: DEDICATED DELETE TAB -->
+        <section id="view-delete" class="hidden space-y-5">
+          <div class="bg-rose-50 border border-rose-200 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex items-center gap-3.5">
+              <div class="w-12 h-12 rounded-2xl bg-rose-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+                <i data-lucide="trash-2" class="w-6 h-6"></i>
+              </div>
+              <div>
+                <h2 class="text-base font-bold text-slate-900">Dedicated Company Delete Tab</h2>
+                <p class="text-xs text-rose-900 mt-0.5">Delete options have been moved here from the company editor to prevent accidental deletion.</p>
+              </div>
+            </div>
+            <div class="w-full sm:w-72">
+              <input type="text" id="delete-search-input" oninput="renderDeleteTabList()"
+                placeholder="Search company or CR No. to delete..."
+                class="w-full px-3.5 py-2 bg-white border border-rose-200 rounded-xl text-xs focus:outline-none focus:border-rose-500" />
+            </div>
+          </div>
+
+          <div id="delete-companies-list" class="bg-white rounded-2xl border border-slate-200 divide-y divide-slate-100 overflow-hidden shadow-xs"></div>
+        </section>
+
       </main>
+
+      <!-- APP FOOTER -->
+      <footer class="border-t border-slate-200 bg-white px-4 sm:px-8 py-3.5 text-center text-xs text-slate-500">
+        by GKBS office
+      </footer>
     </div>
   </div>
 
-  <!-- COMPANY DETAIL / EDIT & DOCUMENT VAULT MODAL -->
+  <!-- COMPANY FULL REPORT & SELECTIVE PDF EXPORT MODAL -->
+  <div id="report-modal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-xs z-[60] hidden overflow-y-auto p-2 sm:p-6">
+    <div class="bg-white rounded-3xl max-w-5xl w-full mx-auto shadow-2xl border border-slate-200 overflow-hidden my-auto">
+      <div class="bg-navy-900 text-white px-6 py-4 flex flex-wrap items-center justify-between gap-3 no-print">
+        <div class="min-w-0">
+          <h2 id="report-modal-title" class="text-lg font-bold truncate">Company Full Report</h2>
+          <p class="text-xs text-slate-400">Select sections below to view or download / print as PDF</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="openEditFromReport()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold flex items-center gap-1.5 transition">
+            <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+            <span>Edit / Upload Docs</span>
+          </button>
+          <button type="button" onclick="exportSelectedReportPdf()" class="px-4 py-2 rounded-xl bg-qatar-700 hover:bg-qatar-800 text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm transition">
+            <i data-lucide="file-down" class="w-4 h-4"></i>
+            <span>View / Download PDF</span>
+          </button>
+          <button type="button" onclick="closeReportModal()" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Selective PDF Download Checkboxes -->
+      <div class="bg-slate-50 border-b border-slate-200 px-6 py-3.5 no-print">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-600">Select What to Include in Report / PDF:</span>
+          <div class="flex items-center gap-3 text-xs font-semibold text-qatar-700">
+            <button type="button" onclick="toggleAllReportSections(true)" class="hover:underline">Select All</button>
+            <button type="button" onclick="toggleAllReportSections(false)" class="hover:underline">Clear All</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
+          <label class="flex items-center gap-2 bg-white px-3 py-2 rounded-xl border border-slate-200 cursor-pointer font-medium text-slate-700">
+            <input type="checkbox" id="opt-report-info" checked onchange="renderReportPreviewBody()" class="rounded text-qatar-700 focus:ring-qatar-700" />
+            <span>Company &amp; Contact Info</span>
+          </label>
+          <label class="flex items-center gap-2 bg-white px-3 py-2 rounded-xl border border-slate-200 cursor-pointer font-medium text-slate-700">
+            <input type="checkbox" id="opt-report-docs" checked onchange="renderReportPreviewBody()" class="rounded text-qatar-700 focus:ring-qatar-700" />
+            <span>Corporate Documents</span>
+          </label>
+          <label class="flex items-center gap-2 bg-white px-3 py-2 rounded-xl border border-slate-200 cursor-pointer font-medium text-slate-700">
+            <input type="checkbox" id="opt-report-partners" checked onchange="renderReportPreviewBody()" class="rounded text-qatar-700 focus:ring-qatar-700" />
+            <span>Partners (QID / Passport)</span>
+          </label>
+          <label class="flex items-center gap-2 bg-white px-3 py-2 rounded-xl border border-slate-200 cursor-pointer font-medium text-slate-700">
+            <input type="checkbox" id="opt-report-audits" checked onchange="renderReportPreviewBody()" class="rounded text-qatar-700 focus:ring-qatar-700" />
+            <span>Yearly Audit Remarks</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Printable / Viewable Report Sheet -->
+      <div class="p-6 max-h-[70vh] overflow-y-auto bg-slate-100/60">
+        <div id="printable-report-sheet" class="bg-white rounded-2xl border border-slate-200 p-6 space-y-6 shadow-2xs">
+          <!-- Dynamically rendered -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- COMPANY DETAIL / EDIT & DOCUMENT VAULT MODAL (NO DELETE BUTTON HERE) -->
   <div id="company-modal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-xs z-50 hidden overflow-y-auto p-2 sm:p-6">
     <div class="bg-white rounded-3xl max-w-5xl w-full mx-auto shadow-2xl border border-slate-200 overflow-hidden my-auto">
       <div class="bg-navy-900 text-white px-6 py-5 flex items-center justify-between gap-4">
@@ -567,26 +669,20 @@
         </div>
       </div>
 
-      <div class="bg-slate-50 px-6 py-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
-        <button type="button" id="delete-company-btn" onclick="confirmDeleteCurrentCompany()" class="hidden px-4 py-2.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 text-xs font-semibold flex items-center gap-1.5 transition">
-          <i data-lucide="trash-2" class="w-4 h-4"></i>
-          <span>Delete Company</span>
+      <div class="bg-slate-50 px-6 py-4 border-t border-slate-200 flex items-center justify-end gap-3">
+        <button type="button" onclick="closeCompanyModal()" class="px-5 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-sm font-semibold transition">
+          Cancel
         </button>
-        <div class="flex items-center gap-3 ml-auto">
-          <button type="button" onclick="closeCompanyModal()" class="px-5 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-sm font-semibold transition">
-            Cancel
-          </button>
-          <button type="button" id="save-company-btn" onclick="saveCompany()" class="px-6 py-2.5 rounded-xl bg-qatar-700 hover:bg-qatar-800 text-white text-sm font-semibold shadow-md shadow-qatar-700/20 flex items-center gap-2 transition">
-            <i data-lucide="cloud-upload" class="w-4 h-4"></i>
-            <span>Save to GKBS Cloud</span>
-          </button>
-        </div>
+        <button type="button" id="save-company-btn" onclick="saveCompany()" class="px-6 py-2.5 rounded-xl bg-qatar-700 hover:bg-qatar-800 text-white text-sm font-semibold shadow-md shadow-qatar-700/20 flex items-center gap-2 transition">
+          <i data-lucide="cloud-upload" class="w-4 h-4"></i>
+          <span>Save to GKBS Cloud</span>
+        </button>
       </div>
     </div>
   </div>
 
-  <!-- DOCUMENT PREVIEW & DIRECT PRINT MODAL -->
-  <div id="preview-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-xs z-[70] hidden items-center justify-center p-4">
+  <!-- SINGLE DOCUMENT PREVIEW & DIRECT PRINT MODAL -->
+  <div id="preview-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-xs z-[75] hidden items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-4xl w-full h-[88vh] flex flex-col overflow-hidden shadow-2xl">
       <div class="bg-navy-900 text-white px-6 py-4 flex items-center justify-between gap-3">
         <div class="min-w-0">
@@ -647,7 +743,6 @@
 
         <div class="space-y-2">
           <h4 class="font-bold text-slate-900">Step 1: Run This SQL in Supabase SQL Editor</h4>
-          <p class="text-xs text-slate-500">Go to your Supabase Project &rarr; <strong>SQL Editor</strong> &rarr; New Query &rarr; Paste and click <strong>Run</strong>:</p>
           <div class="relative">
             <button onclick="copySqlScript()" class="absolute top-2.5 right-2.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold flex items-center gap-1.5">
               <i data-lucide="copy" class="w-3.5 h-3.5"></i>
@@ -726,6 +821,7 @@ notify pgrst, 'reload schema';</pre>
     let modalAudits = [];
     let currentPreviewUrl = '';
     let currentPreviewType = '';
+    let activeReportCompanyId = null;
 
     const DEFAULT_DOC_TEMPLATES = [
       { category: 'cr', label: 'CR (Commercial Registration)', doc_type: 'CR', number: '', expiry_date: '', file_url: '', file_name: '', file_path: '' },
@@ -914,6 +1010,7 @@ notify pgrst, 'reload schema';</pre>
       renderAlertList('full-expiring-list', expiringDocs, 'expiring');
       renderAlertList('full-expired-list', expiredDocs, 'expired');
       renderAuditView();
+      renderDeleteTabList();
       handleSearchFilter();
 
       lucide.createIcons();
@@ -943,7 +1040,7 @@ notify pgrst, 'reload schema';</pre>
           <div class="p-4 hover:bg-slate-50/90 transition flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div class="min-w-0 space-y-1">
               <div class="flex flex-wrap items-center gap-2">
-                <span class="font-bold text-sm text-slate-900 truncate">${escapeHtml(company.company_name)}</span>
+                <button onclick="openCompanyReport('${company.id}')" class="font-bold text-sm text-slate-900 hover:text-qatar-700 truncate text-left">${escapeHtml(company.company_name)}</button>
                 <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">CR: ${escapeHtml(company.cr_no)}</span>
               </div>
               <p class="text-xs text-slate-600">
@@ -965,8 +1062,8 @@ notify pgrst, 'reload schema';</pre>
                   <i data-lucide="message-circle" class="w-4 h-4"></i>
                 </a>
               ` : ''}
-              <button onclick="openCompanyModal('${company.id}')" class="px-3 py-1.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-semibold transition">
-                Open
+              <button onclick="openCompanyReport('${company.id}')" class="px-3 py-1.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-semibold transition">
+                Report
               </button>
             </div>
           </div>
@@ -989,7 +1086,7 @@ notify pgrst, 'reload schema';</pre>
         const latestAudit = (c.audits && c.audits[0]) ? c.audits[0] : null;
 
         return `
-          <div onclick="openCompanyModal('${c.id}')" class="cursor-pointer px-6 py-4 hover:bg-slate-50 transition flex flex-wrap items-center justify-between gap-4">
+          <div onclick="openCompanyReport('${c.id}')" class="cursor-pointer px-6 py-4 hover:bg-slate-50 transition flex flex-wrap items-center justify-between gap-4">
             <div class="min-w-0">
               <p class="font-bold text-sm text-slate-900 truncate">${escapeHtml(c.company_name)}</p>
               <p class="text-xs text-slate-500 mt-0.5">CR: <strong class="text-slate-700">${escapeHtml(c.cr_no)}</strong> • ${docs.length} Docs/Partners • ${escapeHtml(c.mobile || 'No Mobile')}</p>
@@ -1002,6 +1099,7 @@ notify pgrst, 'reload schema';</pre>
                   Audit ${escapeHtml(latestAudit.year)}: ${escapeHtml(latestAudit.status)}
                 </span>
               ` : ''}
+              <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-semibold">Full Report</span>
               <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
             </div>
           </div>
@@ -1097,7 +1195,7 @@ notify pgrst, 'reload schema';</pre>
               </div>
 
               <div>
-                <h3 onclick="openCompanyModal('${c.id}')" class="cursor-pointer font-bold text-slate-900 text-base leading-snug hover:text-qatar-700 transition line-clamp-2">
+                <h3 onclick="openCompanyReport('${c.id}')" class="cursor-pointer font-bold text-slate-900 text-base leading-snug hover:text-qatar-700 transition line-clamp-2">
                   ${escapeHtml(c.company_name)}
                 </h3>
                 <div class="mt-2 space-y-1 text-xs text-slate-500">
@@ -1107,7 +1205,7 @@ notify pgrst, 'reload schema';</pre>
               </div>
 
               <div class="pt-2 flex flex-wrap gap-1.5 text-[11px]">
-                <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-medium">${uploadedCount}/${docs.length} Files Uploaded</span>
+                <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-medium">${uploadedCount}/${docs.length} Files</span>
                 <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-medium">${partnerCount} Partners</span>
                 ${audits[0] ? `
                   <span class="px-2.5 py-1 rounded-lg font-semibold ${audits[0].status === 'Done' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-800'}">
@@ -1118,16 +1216,20 @@ notify pgrst, 'reload schema';</pre>
             </div>
 
             <div class="px-5 py-3 bg-slate-50 border-t border-slate-100 flex items-center justify-between gap-2">
-              ${cleanWa ? `
-                <a href="https://wa.me/${cleanWa}" target="_blank" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold inline-flex items-center gap-1.5 transition">
-                  <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
-                  <span>WhatsApp</span>
-                </a>
-              ` : '<span></span>'}
+              <div class="flex items-center gap-1.5">
+                ${cleanWa ? `
+                  <a href="https://wa.me/${cleanWa}" target="_blank" title="WhatsApp" class="p-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 transition">
+                    <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+                  </a>
+                ` : ''}
+                <button onclick="openCompanyModal('${c.id}')" title="Edit Company & Docs" class="px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition">
+                  Edit
+                </button>
+              </div>
 
-              <button onclick="openCompanyModal('${c.id}')" class="px-4 py-1.5 rounded-xl bg-qatar-700 hover:bg-qatar-800 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition">
-                <i data-lucide="folder-open" class="w-3.5 h-3.5"></i>
-                <span>Manage &amp; Print Docs</span>
+              <button onclick="openCompanyReport('${c.id}')" class="px-3.5 py-1.5 rounded-xl bg-qatar-700 hover:bg-qatar-800 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition">
+                <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+                <span>Full Report</span>
               </button>
             </div>
           </div>
@@ -1158,7 +1260,7 @@ notify pgrst, 'reload schema';</pre>
         <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-3">
           <div class="flex items-start justify-between gap-2">
             <div>
-              <h3 class="font-bold text-slate-900 text-sm">${escapeHtml(company.company_name)}</h3>
+              <button onclick="openCompanyReport('${company.id}')" class="font-bold text-slate-900 hover:text-qatar-700 text-sm text-left">${escapeHtml(company.company_name)}</button>
               <p class="text-xs text-slate-500">CR No: ${escapeHtml(company.cr_no)}</p>
             </div>
             <button onclick="openCompanyModal('${company.id}')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold">Edit Audits</button>
@@ -1183,9 +1285,278 @@ notify pgrst, 'reload schema';</pre>
       `).join('');
     }
 
+    /**
+     * DEDICATED DELETE TAB LIST
+     */
+    function renderDeleteTabList() {
+      const container = document.getElementById('delete-companies-list');
+      if (!container) return;
+
+      const q = (document.getElementById('delete-search-input')?.value || '').toLowerCase().trim();
+      const list = allCompanies.filter(c =>
+        !q ||
+        (c.company_name || '').toLowerCase().includes(q) ||
+        (c.cr_no || '').toLowerCase().includes(q)
+      );
+
+      if (!list.length) {
+        container.innerHTML = `<div class="p-10 text-center text-sm text-slate-500">No companies available in delete list.</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(c => `
+        <div class="px-6 py-4 flex flex-wrap items-center justify-between gap-4 hover:bg-rose-50/30 transition">
+          <div>
+            <p class="font-bold text-sm text-slate-900">${escapeHtml(c.company_name)}</p>
+            <p class="text-xs text-slate-500 mt-0.5">CR No: <strong>${escapeHtml(c.cr_no)}</strong> • ${(c.documents || []).length} Docs/Partners • ${(c.audits || []).length} Audit Years</p>
+          </div>
+          <button onclick="deleteCompanyById('${c.id}', '${escapeJs(c.company_name)}')"
+            class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold inline-flex items-center gap-1.5 shadow-xs transition">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            <span>Delete Company</span>
+          </button>
+        </div>
+      `).join('');
+
+      lucide.createIcons();
+    }
+
+    function deleteCompanyById(id, name) {
+      showConfirmModal(
+        'Delete Company Permanently?',
+        `Are you sure you want to permanently delete "${name}" and all its records from GKBS?`,
+        async () => {
+          try {
+            const { error } = await supabaseClient.from('companies').delete().eq('id', id);
+            if (error) throw error;
+            await fetchCompanies();
+            showToast(`"${name}" deleted permanently.`, 'success');
+          } catch (err) {
+            showToast('Delete failed: ' + err.message, 'error');
+          }
+        }
+      );
+    }
+
+    /**
+     * COMPANY FULL REPORT & SELECTIVE PDF VIEW/DOWNLOAD
+     */
+    function openCompanyReport(companyId) {
+      const company = allCompanies.find(c => c.id === companyId);
+      if (!company) return;
+
+      activeReportCompanyId = companyId;
+      document.getElementById('report-modal-title').textContent = `Full Report — ${company.company_name}`;
+      toggleAllReportSections(true);
+      renderReportPreviewBody();
+
+      const modal = document.getElementById('report-modal');
+      modal.classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeReportModal() {
+      document.getElementById('report-modal').classList.add('hidden');
+      activeReportCompanyId = null;
+    }
+
+    function openEditFromReport() {
+      const id = activeReportCompanyId;
+      closeReportModal();
+      if (id) openCompanyModal(id);
+    }
+
+    function toggleAllReportSections(checked) {
+      ['opt-report-info', 'opt-report-docs', 'opt-report-partners', 'opt-report-audits'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.checked = checked;
+      });
+    }
+
+    function renderReportPreviewBody() {
+      const company = allCompanies.find(c => c.id === activeReportCompanyId);
+      const sheet = document.getElementById('printable-report-sheet');
+      if (!company || !sheet) return;
+
+      const incInfo = document.getElementById('opt-report-info')?.checked;
+      const incDocs = document.getElementById('opt-report-docs')?.checked;
+      const incPartners = document.getElementById('opt-report-partners')?.checked;
+      const incAudits = document.getElementById('opt-report-audits')?.checked;
+
+      const docs = Array.isArray(company.documents) ? company.documents : [];
+      const corporateDocs = docs.filter(d => d.category !== 'partner');
+      const partnerDocs = docs.filter(d => d.category === 'partner');
+      const audits = Array.isArray(company.audits) ? company.audits : [];
+
+      let html = `
+        <div class="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 pb-4">
+          <div>
+            <span class="inline-block px-2.5 py-0.5 rounded-md bg-qatar-700 text-white text-[11px] font-bold uppercase tracking-wider mb-1.5">GKBS Qatar Company Report</span>
+            <h3 class="text-xl font-extrabold text-slate-900">${escapeHtml(company.company_name)}</h3>
+            <p class="text-xs text-slate-500 mt-0.5">CR Number: <strong class="text-slate-800">${escapeHtml(company.cr_no)}</strong> • Generated on ${new Date().toLocaleDateString()}</p>
+          </div>
+          <div class="text-right text-xs text-slate-500">
+            <p class="font-bold text-navy-900">GKBS Corporate Vault</p>
+            <p>Doha, Qatar</p>
+          </div>
+        </div>
+      `;
+
+      if (!incInfo && !incDocs && !incPartners && !incAudits) {
+        html += `<div class="py-10 text-center text-sm text-slate-400">Select at least one section above to view or download the report.</div>`;
+      }
+
+      if (incInfo) {
+        html += `
+          <div class="space-y-2">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-navy-900 border-b border-slate-100 pb-1.5">Company &amp; Contact Details</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 text-xs pt-1">
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                <p class="text-slate-400">Company Name</p>
+                <p class="font-bold text-slate-900 mt-0.5">${escapeHtml(company.company_name)}</p>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                <p class="text-slate-400">CR Number</p>
+                <p class="font-bold text-slate-900 mt-0.5">${escapeHtml(company.cr_no)}</p>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                <p class="text-slate-400">Mobile / WhatsApp</p>
+                <p class="font-bold text-slate-900 mt-0.5">${escapeHtml(company.mobile || '—')} / ${escapeHtml(company.whatsapp || '—')}</p>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                <p class="text-slate-400">Email</p>
+                <p class="font-bold text-slate-900 mt-0.5 break-all">${escapeHtml(company.email || '—')}</p>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (incDocs) {
+        html += `
+          <div class="space-y-2">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-navy-900 border-b border-slate-100 pb-1.5">Corporate Documents (${corporateDocs.length})</h4>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                    <th class="py-2 px-3">Document</th>
+                    <th class="py-2 px-3">Ref / No.</th>
+                    <th class="py-2 px-3">Expiry Date</th>
+                    <th class="py-2 px-3">Status</th>
+                    <th class="py-2 px-3 no-print">File</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${corporateDocs.map(d => {
+                    const exp = getExpiryStatus(d.expiry_date);
+                    return `
+                      <tr>
+                        <td class="py-2.5 px-3 font-semibold text-slate-900">${escapeHtml(d.label)}</td>
+                        <td class="py-2.5 px-3 text-slate-600">${escapeHtml(d.number || '—')}</td>
+                        <td class="py-2.5 px-3 text-slate-600">${escapeHtml(d.expiry_date || '—')}</td>
+                        <td class="py-2.5 px-3 font-semibold ${exp.status === 'expired' ? 'text-red-600' : (exp.status === 'expiring' ? 'text-amber-700' : 'text-emerald-700')}">${escapeHtml(exp.label)}</td>
+                        <td class="py-2.5 px-3 no-print">
+                          ${d.file_url ? `<a href="${d.file_url}" target="_blank" class="text-qatar-700 font-semibold hover:underline">Open File</a>` : `<span class="text-slate-400">None</span>`}
+                        </td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }
+
+      if (incPartners) {
+        html += `
+          <div class="space-y-2">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-navy-900 border-b border-slate-100 pb-1.5">Partners — QID / Passport (${partnerDocs.length})</h4>
+            ${partnerDocs.length ? `
+              <div class="overflow-x-auto">
+                <table class="w-full text-xs text-left border-collapse">
+                  <thead>
+                    <tr class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                      <th class="py-2 px-3">Partner</th>
+                      <th class="py-2 px-3">ID Type</th>
+                      <th class="py-2 px-3">ID Number</th>
+                      <th class="py-2 px-3">Expiry Date</th>
+                      <th class="py-2 px-3">Status</th>
+                      <th class="py-2 px-3 no-print">File</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100">
+                    ${partnerDocs.map(p => {
+                      const exp = getExpiryStatus(p.expiry_date);
+                      return `
+                        <tr>
+                          <td class="py-2.5 px-3 font-semibold text-slate-900">${escapeHtml(p.label)}</td>
+                          <td class="py-2.5 px-3 text-slate-700 font-medium">${escapeHtml(p.doc_type || 'QID')}</td>
+                          <td class="py-2.5 px-3 text-slate-600">${escapeHtml(p.number || '—')}</td>
+                          <td class="py-2.5 px-3 text-slate-600">${escapeHtml(p.expiry_date || '—')}</td>
+                          <td class="py-2.5 px-3 font-semibold ${exp.status === 'expired' ? 'text-red-600' : (exp.status === 'expiring' ? 'text-amber-700' : 'text-emerald-700')}">${escapeHtml(exp.label)}</td>
+                          <td class="py-2.5 px-3 no-print">
+                            ${p.file_url ? `<a href="${p.file_url}" target="_blank" class="text-qatar-700 font-semibold hover:underline">Open File</a>` : `<span class="text-slate-400">None</span>`}
+                          </td>
+                        </tr>
+                      `;
+                    }).join('')}
+                  </tbody>
+                </table>
+              </div>
+            ` : `<p class="text-xs text-slate-400">No partner records added.</p>`}
+          </div>
+        `;
+      }
+
+      if (incAudits) {
+        html += `
+          <div class="space-y-2">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-navy-900 border-b border-slate-100 pb-1.5">Yearly Audit Status &amp; Remarks (${audits.length})</h4>
+            ${audits.length ? `
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                ${audits.map(a => `
+                  <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/70 flex items-center justify-between gap-2">
+                    <div>
+                      <p class="font-bold text-slate-900">Year ${escapeHtml(a.year)} — <span class="${a.status === 'Done' ? 'text-emerald-700' : 'text-rose-700'}">${escapeHtml(a.status)}</span></p>
+                      <p class="text-slate-500 mt-0.5">${escapeHtml(a.remark || 'No remark')}</p>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            ` : `<p class="text-xs text-slate-400">No audit remarks recorded.</p>`}
+          </div>
+        `;
+      }
+
+      html += `
+        <div class="pt-4 border-t border-slate-200 text-center text-[11px] text-slate-400">
+          by GKBS office
+        </div>
+      `;
+
+      sheet.innerHTML = html;
+    }
+
+    function exportSelectedReportPdf() {
+      const incInfo = document.getElementById('opt-report-info')?.checked;
+      const incDocs = document.getElementById('opt-report-docs')?.checked;
+      const incPartners = document.getElementById('opt-report-partners')?.checked;
+      const incAudits = document.getElementById('opt-report-audits')?.checked;
+
+      if (!incInfo && !incDocs && !incPartners && !incAudits) {
+        showToast('Please select at least one section to download/print as PDF.', 'error');
+        return;
+      }
+      window.print();
+    }
+
+    /**
+     * COMPANY EDIT / ADD MODAL
+     */
     function openCompanyModal(companyId = null) {
       const modal = document.getElementById('company-modal');
-      const deleteBtn = document.getElementById('delete-company-btn');
 
       if (companyId) {
         const company = allCompanies.find(c => c.id === companyId);
@@ -1201,7 +1572,6 @@ notify pgrst, 'reload schema';</pre>
 
         modalDocuments = JSON.parse(JSON.stringify(company.documents || []));
         modalAudits = JSON.parse(JSON.stringify(company.audits || []));
-        deleteBtn.classList.remove('hidden');
       } else {
         document.getElementById('modal-company-title').textContent = 'Add New Qatar Company';
         document.getElementById('edit-company-id').value = '';
@@ -1219,7 +1589,6 @@ notify pgrst, 'reload schema';</pre>
           { year: '2025', status: 'Pending', remark: '' },
           { year: '2024', status: 'Done', remark: '' }
         ];
-        deleteBtn.classList.add('hidden');
       }
 
       renderModalDocuments();
@@ -1495,7 +1864,6 @@ notify pgrst, 'reload schema';</pre>
           error = res.error;
         }
 
-        // Fallback if a table has jsonb `contact` column instead of separate contact columns
         if (error && /column .* of 'companies'/i.test(error.message || '')) {
           const fallbackPayload = {
             company_name: companyName,
@@ -1523,28 +1891,6 @@ notify pgrst, 'reload schema';</pre>
         saveBtn.innerHTML = '<i data-lucide="cloud-upload" class="w-4 h-4"></i><span>Save to GKBS Cloud</span>';
         lucide.createIcons();
       }
-    }
-
-    function confirmDeleteCurrentCompany() {
-      const id = document.getElementById('edit-company-id').value;
-      const name = document.getElementById('field-company-name').value;
-      if (!id) return;
-
-      showConfirmModal(
-        'Delete Company Profile?',
-        `Are you sure you want to permanently delete "${name}" and all its records from GKBS?`,
-        async () => {
-          try {
-            const { error } = await supabaseClient.from('companies').delete().eq('id', id);
-            if (error) throw error;
-            await fetchCompanies();
-            closeCompanyModal();
-            showToast('Company deleted from cloud.', 'success');
-          } catch (err) {
-            showToast('Delete failed: ' + err.message, 'error');
-          }
-        }
-      );
     }
 
     function openPreviewModal(docIndex) {
@@ -1603,20 +1949,24 @@ notify pgrst, 'reload schema';</pre>
     }
 
     function switchTab(tabName) {
-      const tabs = ['dashboard', 'companies', 'expiring', 'expired', 'audits'];
+      const tabs = ['dashboard', 'companies', 'expiring', 'expired', 'audits', 'delete'];
       const titles = {
         dashboard: ['Executive Dashboard', 'Real-time Qatar corporate expiry alerts, CR documents & audit status'],
-        companies: ['All Companies Directory', 'Search, filter & manage all 300+ Qatar company vaults'],
+        companies: ['All Companies Directory', 'Click any company for Full Report & selective PDF download'],
         expiring: ['Expiring Soon (≤ 30 Days)', '1-month advance renewal notifications'],
         expired: ['Expired Documents', 'Critical documents past expiry date'],
-        audits: ['Annual Audit Tracker', 'Financial audit status & remarks across years']
+        audits: ['Annual Audit Tracker', 'Financial audit status & remarks across years'],
+        delete: ['Delete Tab', 'Safely delete company records from GKBS cloud']
       };
 
       tabs.forEach(t => {
         document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tabName);
         const navBtn = document.getElementById(`nav-${t}`);
+        if (!navBtn) return;
         if (t === tabName) {
           navBtn.className = 'nav-item w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-medium transition bg-qatar-700 text-white shadow-sm';
+        } else if (t === 'delete') {
+          navBtn.className = 'nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-rose-300 hover:bg-rose-950/50 hover:text-rose-200 transition';
         } else {
           navBtn.className = 'nav-item w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white transition';
         }
@@ -1710,6 +2060,11 @@ notify pgrst, 'reload schema';</pre>
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#039;');
+    }
+
+    function escapeJs(str) {
+      if (str === null || str === undefined) return '';
+      return String(str).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
     }
   </script>
 </body>
