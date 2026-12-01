@@ -13,14 +13,14 @@
   <!-- Inter Font -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Naskh+Arabic:wght@500;600;700&display=swap" rel="stylesheet">
 
   <script>
     tailwind.config = {
       theme: {
         extend: {
           fontFamily: {
-            sans: ['Inter', 'sans-serif'],
+            sans: ['Inter', 'Noto Naskh Arabic', 'sans-serif'],
           },
           colors: {
             navy: {
@@ -53,6 +53,12 @@
     }
     ::-webkit-scrollbar-thumb:hover {
       background: #94a3b8;
+    }
+
+    .arabic-text {
+      font-family: 'Noto Naskh Arabic', 'Inter', sans-serif;
+      direction: rtl;
+      unicode-bidi: isolate;
     }
 
     @page {
@@ -431,7 +437,7 @@
             <div class="relative flex-1">
               <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
               <input type="text" id="company-search-input" oninput="handleSearchFilter()"
-                placeholder="Search by Company Name, CR No., Mobile, Partner Name, or QID/Passport..."
+                placeholder="Search by English/Arabic Name, CR No., Mobile, Partner Name, or QID/Passport..."
                 class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-qatar-700/20 focus:border-qatar-700" />
             </div>
 
@@ -632,10 +638,16 @@
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            <div class="sm:col-span-2">
-              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Company Name *</label>
-              <input type="text" id="field-company-name" placeholder="e.g., Al Rayyan Trading & Contracting W.L.L"
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Company Name (in English) *</label>
+              <input type="text" id="field-company-name" placeholder="e.g., Al Rayyan Trading W.L.L"
                 class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-qatar-700" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Company Name (in Arabic)</label>
+              <input type="text" id="field-company-name-ar" dir="rtl" placeholder="مثال: شركة الريان للتجارة ذ.م.م"
+                class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-sm arabic-text focus:outline-none focus:border-qatar-700" />
             </div>
 
             <div>
@@ -793,10 +805,12 @@
             <pre id="supabase-sql-code" class="bg-slate-950 text-emerald-300 p-4 rounded-2xl text-xs overflow-x-auto leading-relaxed font-mono">create table if not exists public.companies (
   id uuid default gen_random_uuid() primary key,
   company_name text not null,
+  company_name_ar text,
   cr_no text not null,
   created_at timestamptz default now()
 );
 
+alter table public.companies add column if not exists company_name_ar text;
 alter table public.companies add column if not exists mobile text;
 alter table public.companies add column if not exists whatsapp text;
 alter table public.companies add column if not exists email text;
@@ -873,6 +887,17 @@ notify pgrst, 'reload schema';</pre>
       { category: 'partner', label: 'Partner 1', partner_name: '', mobile: '', doc_type: 'QID', number: '', expiry_date: '', file_url: '', file_name: '', file_path: '' },
       { category: 'other', label: 'Other Document', doc_type: 'Other', number: '', expiry_date: '', file_url: '', file_name: '', file_path: '' }
     ];
+
+    function getArabicCompanyName(company) {
+      if (!company) return '';
+      return company.company_name_ar || (company.contact && company.contact.company_name_ar) || '';
+    }
+
+    function formatCompanyTitle(company) {
+      const en = company.company_name || '';
+      const ar = getArabicCompanyName(company);
+      return ar ? `${en} — ${ar}` : en;
+    }
 
     window.onload = async function () {
       lucide.createIcons();
@@ -1076,13 +1101,13 @@ notify pgrst, 'reload schema';</pre>
           ? 'bg-red-100 text-red-700 border-red-200'
           : 'bg-amber-100 text-amber-800 border-amber-200';
         const cleanWa = (company.whatsapp || company.mobile || '').replace(/[^0-9]/g, '');
-        const waMsg = encodeURIComponent(`Hello ${company.company_name}, reminder from GKBS Qatar: Your ${doc.label} (${doc.doc_type}${doc.number ? ' #' + doc.number : ''}) ${isExpired ? 'expired on' : 'is expiring on'} ${doc.expiry_date}. Please share renewal details.`);
+        const waMsg = encodeURIComponent(`Hello ${formatCompanyTitle(company)}, reminder from GKBS Qatar: Your ${doc.label} (${doc.doc_type}${doc.number ? ' #' + doc.number : ''}) ${isExpired ? 'expired on' : 'is expiring on'} ${doc.expiry_date}. Please share renewal details.`);
 
         return `
           <div class="p-4 hover:bg-slate-50/90 transition flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div class="min-w-0 space-y-1">
               <div class="flex flex-wrap items-center gap-2">
-                <button onclick="openCompanyReport('${company.id}')" class="font-bold text-sm text-slate-900 hover:text-qatar-700 truncate text-left">${escapeHtml(company.company_name)}</button>
+                <button onclick="openCompanyReport('${company.id}')" class="font-bold text-sm text-slate-900 hover:text-qatar-700 truncate text-left">${escapeHtml(formatCompanyTitle(company))}</button>
                 <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">CR: ${escapeHtml(company.cr_no)}</span>
               </div>
               <p class="text-xs text-slate-600">
@@ -1123,6 +1148,7 @@ notify pgrst, 'reload schema';</pre>
 
       container.innerHTML = slice.map(c => {
         const docs = c.documents || [];
+        const arName = getArabicCompanyName(c);
         const expiredCount = docs.filter(d => getExpiryStatus(d.expiry_date).status === 'expired').length;
         const expiringCount = docs.filter(d => getExpiryStatus(d.expiry_date).status === 'expiring').length;
         const latestAudit = (c.audits && c.audits[0]) ? c.audits[0] : null;
@@ -1130,7 +1156,7 @@ notify pgrst, 'reload schema';</pre>
         return `
           <div onclick="openCompanyReport('${c.id}')" class="cursor-pointer px-6 py-4 hover:bg-slate-50 transition flex flex-wrap items-center justify-between gap-4">
             <div class="min-w-0">
-              <p class="font-bold text-sm text-slate-900 truncate">${escapeHtml(c.company_name)}</p>
+              <p class="font-bold text-sm text-slate-900 truncate">${escapeHtml(c.company_name)}${arName ? ` <span class="arabic-text font-semibold text-slate-700">• ${escapeHtml(arName)}</span>` : ''}</p>
               <p class="text-xs text-slate-500 mt-0.5">CR: <strong class="text-slate-700">${escapeHtml(c.cr_no)}</strong> • ${docs.length} Docs/Partners • ${escapeHtml(c.mobile || 'No Mobile')}</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
@@ -1156,9 +1182,11 @@ notify pgrst, 'reload schema';</pre>
       filteredCompanies = allCompanies.filter(c => {
         const docs = c.documents || [];
         const audits = c.audits || [];
+        const arName = getArabicCompanyName(c);
 
         const matchesQuery = !q ||
           (c.company_name || '').toLowerCase().includes(q) ||
+          arName.toLowerCase().includes(q) ||
           (c.cr_no || '').toLowerCase().includes(q) ||
           (c.mobile || '').toLowerCase().includes(q) ||
           (c.email || '').toLowerCase().includes(q) ||
@@ -1221,6 +1249,7 @@ notify pgrst, 'reload schema';</pre>
       container.innerHTML = pageItems.map(c => {
         const docs = c.documents || [];
         const audits = c.audits || [];
+        const arName = getArabicCompanyName(c);
         const expiredCount = docs.filter(d => getExpiryStatus(d.expiry_date).status === 'expired').length;
         const expiringCount = docs.filter(d => getExpiryStatus(d.expiry_date).status === 'expiring').length;
         const uploadedCount = docs.filter(d => d.file_url || d.file_name).length;
@@ -1245,6 +1274,7 @@ notify pgrst, 'reload schema';</pre>
                 <h3 onclick="openCompanyReport('${c.id}')" class="cursor-pointer font-bold text-slate-900 text-base leading-snug hover:text-qatar-700 transition line-clamp-2">
                   ${escapeHtml(c.company_name)}
                 </h3>
+                ${arName ? `<p onclick="openCompanyReport('${c.id}')" class="cursor-pointer arabic-text text-sm font-semibold text-slate-700 mt-1 line-clamp-1">${escapeHtml(arName)}</p>` : ''}
                 <div class="mt-2 space-y-1 text-xs text-slate-500">
                   <p class="flex items-center gap-1.5"><i data-lucide="phone" class="w-3.5 h-3.5 text-slate-400"></i> ${escapeHtml(c.mobile || '—')}</p>
                   <p class="flex items-center gap-1.5 truncate"><i data-lucide="mail" class="w-3.5 h-3.5 text-slate-400"></i> ${escapeHtml(c.email || '—')}</p>
@@ -1307,7 +1337,7 @@ notify pgrst, 'reload schema';</pre>
         <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-3">
           <div class="flex items-start justify-between gap-2">
             <div>
-              <button onclick="openCompanyReport('${company.id}')" class="font-bold text-slate-900 hover:text-qatar-700 text-sm text-left">${escapeHtml(company.company_name)}</button>
+              <button onclick="openCompanyReport('${company.id}')" class="font-bold text-slate-900 hover:text-qatar-700 text-sm text-left">${escapeHtml(formatCompanyTitle(company))}</button>
               <p class="text-xs text-slate-500">CR No: ${escapeHtml(company.cr_no)}</p>
             </div>
             <button onclick="openCompanyModal('${company.id}')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold">Edit Audits</button>
@@ -1332,9 +1362,6 @@ notify pgrst, 'reload schema';</pre>
       `).join('');
     }
 
-    /**
-     * DEDICATED DELETE TAB LIST
-     */
     function renderDeleteTabList() {
       const container = document.getElementById('delete-companies-list');
       if (!container) return;
@@ -1343,6 +1370,7 @@ notify pgrst, 'reload schema';</pre>
       const list = allCompanies.filter(c =>
         !q ||
         (c.company_name || '').toLowerCase().includes(q) ||
+        getArabicCompanyName(c).toLowerCase().includes(q) ||
         (c.cr_no || '').toLowerCase().includes(q)
       );
 
@@ -1354,10 +1382,10 @@ notify pgrst, 'reload schema';</pre>
       container.innerHTML = list.map(c => `
         <div class="px-6 py-4 flex flex-wrap items-center justify-between gap-4 hover:bg-rose-50/30 transition">
           <div>
-            <p class="font-bold text-sm text-slate-900">${escapeHtml(c.company_name)}</p>
+            <p class="font-bold text-sm text-slate-900">${escapeHtml(formatCompanyTitle(c))}</p>
             <p class="text-xs text-slate-500 mt-0.5">CR No: <strong>${escapeHtml(c.cr_no)}</strong> • ${(c.documents || []).length} Docs/Partners • ${(c.audits || []).length} Audit Years</p>
           </div>
-          <button onclick="deleteCompanyById('${c.id}', '${escapeJs(c.company_name)}')"
+          <button onclick="deleteCompanyById('${c.id}', '${escapeJs(formatCompanyTitle(c))}')"
             class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold inline-flex items-center gap-1.5 shadow-xs transition">
             <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
             <span>Delete Company</span>
@@ -1385,15 +1413,12 @@ notify pgrst, 'reload schema';</pre>
       );
     }
 
-    /**
-     * COMPANY FULL REPORT & SELECTIVE PDF VIEW/DOWNLOAD
-     */
     function openCompanyReport(companyId) {
       const company = allCompanies.find(c => c.id === companyId);
       if (!company) return;
 
       activeReportCompanyId = companyId;
-      document.getElementById('report-modal-title').textContent = `Full Report — ${company.company_name}`;
+      document.getElementById('report-modal-title').textContent = `Full Report — ${formatCompanyTitle(company)}`;
       toggleAllReportSections(true);
       renderReportPreviewBody();
 
@@ -1430,6 +1455,7 @@ notify pgrst, 'reload schema';</pre>
       const incPartners = document.getElementById('opt-report-partners')?.checked;
       const incAudits = document.getElementById('opt-report-audits')?.checked;
 
+      const arName = getArabicCompanyName(company);
       const docs = Array.isArray(company.documents) ? company.documents : [];
       const corporateDocs = docs.filter(d => d.category !== 'partner');
       const partnerDocs = docs.filter(d => d.category === 'partner');
@@ -1437,10 +1463,11 @@ notify pgrst, 'reload schema';</pre>
 
       let html = `
         <div class="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 pb-4">
-          <div>
-            <span class="inline-block px-2.5 py-0.5 rounded-md bg-qatar-700 text-white text-[11px] font-bold uppercase tracking-wider mb-1.5">GKBS Qatar Company Report</span>
+          <div class="space-y-1">
+            <span class="inline-block px-2.5 py-0.5 rounded-md bg-qatar-700 text-white text-[11px] font-bold uppercase tracking-wider mb-1">GKBS Qatar Company Report</span>
             <h3 class="text-xl font-extrabold text-slate-900">${escapeHtml(company.company_name)}</h3>
-            <p class="text-xs text-slate-500 mt-0.5">CR Number: <strong class="text-slate-800">${escapeHtml(company.cr_no)}</strong></p>
+            ${arName ? `<p class="arabic-text text-lg font-bold text-slate-800">${escapeHtml(arName)}</p>` : ''}
+            <p class="text-xs text-slate-500 pt-0.5">CR Number: <strong class="text-slate-800">${escapeHtml(company.cr_no)}</strong></p>
           </div>
           <div class="text-right text-xs text-slate-500">
             <p class="font-bold text-navy-900">GKBS Corporate Vault</p>
@@ -1457,10 +1484,14 @@ notify pgrst, 'reload schema';</pre>
         html += `
           <div class="space-y-2">
             <h4 class="text-xs font-bold uppercase tracking-wider text-navy-900 border-b border-slate-100 pb-1.5">Company &amp; Contact Details</h4>
-            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 text-xs pt-1">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs pt-1">
               <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
-                <p class="text-slate-400">Company Name</p>
+                <p class="text-slate-400">Company Name (English)</p>
                 <p class="font-bold text-slate-900 mt-0.5">${escapeHtml(company.company_name)}</p>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                <p class="text-slate-400">Company Name (Arabic)</p>
+                <p class="arabic-text font-bold text-slate-900 mt-0.5 text-left">${escapeHtml(arName || '—')}</p>
               </div>
               <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
                 <p class="text-slate-400">CR Number</p>
@@ -1593,9 +1624,6 @@ notify pgrst, 'reload schema';</pre>
       window.print();
     }
 
-    /**
-     * COMPANY EDIT / ADD MODAL
-     */
     function openCompanyModal(companyId = null) {
       const modal = document.getElementById('company-modal');
 
@@ -1603,9 +1631,10 @@ notify pgrst, 'reload schema';</pre>
         const company = allCompanies.find(c => c.id === companyId);
         if (!company) return;
 
-        document.getElementById('modal-company-title').textContent = company.company_name;
+        document.getElementById('modal-company-title').textContent = formatCompanyTitle(company);
         document.getElementById('edit-company-id').value = company.id;
         document.getElementById('field-company-name').value = company.company_name || '';
+        document.getElementById('field-company-name-ar').value = getArabicCompanyName(company);
         document.getElementById('field-cr-no').value = company.cr_no || '';
         document.getElementById('field-mobile').value = company.mobile || '';
         document.getElementById('field-whatsapp').value = company.whatsapp || '';
@@ -1617,6 +1646,7 @@ notify pgrst, 'reload schema';</pre>
         document.getElementById('modal-company-title').textContent = 'Add New Qatar Company';
         document.getElementById('edit-company-id').value = '';
         document.getElementById('field-company-name').value = '';
+        document.getElementById('field-company-name-ar').value = '';
         document.getElementById('field-cr-no').value = '';
         document.getElementById('field-mobile').value = '';
         document.getElementById('field-whatsapp').value = '';
@@ -1888,18 +1918,20 @@ notify pgrst, 'reload schema';</pre>
     async function saveCompany() {
       const id = document.getElementById('edit-company-id').value;
       const companyName = document.getElementById('field-company-name').value.trim();
+      const companyNameAr = document.getElementById('field-company-name-ar').value.trim();
       const crNo = document.getElementById('field-cr-no').value.trim();
       const mobile = document.getElementById('field-mobile').value.trim();
       const whatsapp = document.getElementById('field-whatsapp').value.trim();
       const email = document.getElementById('field-email').value.trim();
 
       if (!companyName || !crNo) {
-        showToast('Please enter both Company Name and CR Number.', 'error');
+        showToast('Please enter both Company Name (in English) and CR Number.', 'error');
         return;
       }
 
       const payload = {
         company_name: companyName,
+        company_name_ar: companyNameAr,
         cr_no: crNo,
         mobile,
         whatsapp,
@@ -1926,7 +1958,7 @@ notify pgrst, 'reload schema';</pre>
           const fallbackPayload = {
             company_name: companyName,
             cr_no: crNo,
-            contact: { mobile, whatsapp, email },
+            contact: { mobile, whatsapp, email, company_name_ar: companyNameAr },
             documents: modalDocuments,
             audits: modalAudits
           };
