@@ -55,23 +55,65 @@
       background: #94a3b8;
     }
 
+    @page {
+      size: A4 portrait;
+      margin: 12mm;
+    }
+
     @media print {
-      body * {
-        visibility: hidden;
+      html, body {
+        height: auto !important;
+        min-height: 0 !important;
+        overflow: visible !important;
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
       }
-      #printable-report-sheet, #printable-report-sheet * {
-        visibility: visible;
+      body > *:not(#report-modal) {
+        display: none !important;
+      }
+      #report-modal {
+        position: static !important;
+        display: block !important;
+        overflow: visible !important;
+        height: auto !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        background: #ffffff !important;
+      }
+      #report-modal > div {
+        box-shadow: none !important;
+        border: none !important;
+        border-radius: 0 !important;
+        max-width: 100% !important;
+        width: 100% !important;
+        height: auto !important;
+        overflow: visible !important;
+        margin: 0 !important;
+      }
+      #report-scroll-wrapper {
+        max-height: none !important;
+        height: auto !important;
+        overflow: visible !important;
+        padding: 0 !important;
+        background: #ffffff !important;
       }
       #printable-report-sheet {
-        position: absolute;
-        left: 0;
-        top: 0;
-        width: 100%;
-        padding: 20px;
-        background: #ffffff !important;
+        border: none !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        width: 100% !important;
+        page-break-after: avoid !important;
+        break-after: avoid !important;
       }
       .no-print {
         display: none !important;
+      }
+      table, tr, div {
+        break-inside: avoid;
+        page-break-inside: avoid;
       }
     }
   </style>
@@ -373,7 +415,7 @@
             <div class="px-6 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h3 class="font-bold text-slate-900 text-base">Quick Company Report &amp; Vault Access</h3>
-                <p class="text-xs text-slate-500">Click any company name or Full Report to view/download selective PDF report, documents, partners &amp; audits</p>
+                <p class="text-xs text-slate-500">Click any company to open Full Report, select sections &amp; download PDF</p>
               </div>
               <button onclick="switchTab('companies')" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
                 Browse All 300+ Companies
@@ -476,7 +518,7 @@
               </div>
               <div>
                 <h2 class="text-base font-bold text-slate-900">Dedicated Company Delete Tab</h2>
-                <p class="text-xs text-rose-900 mt-0.5">Delete options have been moved here from the company editor to prevent accidental deletion.</p>
+                <p class="text-xs text-rose-900 mt-0.5">Delete options are placed here separately to prevent accidental deletion.</p>
               </div>
             </div>
             <div class="w-full sm:w-72">
@@ -504,7 +546,7 @@
       <div class="bg-navy-900 text-white px-6 py-4 flex flex-wrap items-center justify-between gap-3 no-print">
         <div class="min-w-0">
           <h2 id="report-modal-title" class="text-lg font-bold truncate">Company Full Report</h2>
-          <p class="text-xs text-slate-400">Select sections below to view or download / print as PDF</p>
+          <p class="text-xs text-slate-400">Select sections below to view or download as PDF</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <button type="button" onclick="openEditFromReport()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold flex items-center gap-1.5 transition">
@@ -551,7 +593,7 @@
       </div>
 
       <!-- Printable / Viewable Report Sheet -->
-      <div class="p-6 max-h-[70vh] overflow-y-auto bg-slate-100/60">
+      <div id="report-scroll-wrapper" class="p-6 max-h-[70vh] overflow-y-auto bg-slate-100/60">
         <div id="printable-report-sheet" class="bg-white rounded-2xl border border-slate-200 p-6 space-y-6 shadow-2xs">
           <!-- Dynamically rendered -->
         </div>
@@ -629,7 +671,7 @@
                 <i data-lucide="file-stack" class="w-4 h-4 text-qatar-700"></i>
                 <span>2. Corporate Documents &amp; Partners (PDF / JPG • Max 500 KB)</span>
               </h3>
-              <p class="text-xs text-slate-500 mt-0.5">Add unlimited Partner tabs (6, 7, 10+ partners) with QID or Passport selection.</p>
+              <p class="text-xs text-slate-500 mt-0.5">Add unlimited Partner tabs (6, 7, 10+ partners) with Name, Mobile, QID or Passport.</p>
             </div>
 
             <div class="flex flex-wrap gap-2">
@@ -828,7 +870,7 @@ notify pgrst, 'reload schema';</pre>
       { category: 'trade_license', label: 'Trade License', doc_type: 'Trade License', number: '', expiry_date: '', file_url: '', file_name: '', file_path: '' },
       { category: 'computer_card', label: 'Computer Card (Establishment)', doc_type: 'Computer Card', number: '', expiry_date: '', file_url: '', file_name: '', file_path: '' },
       { category: 'tax_card', label: 'Tax Card', doc_type: 'Tax Card', number: '', expiry_date: '', file_url: '', file_name: '', file_path: '' },
-      { category: 'partner', label: 'Partner 1', doc_type: 'QID', number: '', expiry_date: '', file_url: '', file_name: '', file_path: '' },
+      { category: 'partner', label: 'Partner 1', partner_name: '', mobile: '', doc_type: 'QID', number: '', expiry_date: '', file_url: '', file_name: '', file_path: '' },
       { category: 'other', label: 'Other Document', doc_type: 'Other', number: '', expiry_date: '', file_url: '', file_name: '', file_path: '' }
     ];
 
@@ -1044,7 +1086,7 @@ notify pgrst, 'reload schema';</pre>
                 <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">CR: ${escapeHtml(company.cr_no)}</span>
               </div>
               <p class="text-xs text-slate-600">
-                <span class="font-semibold text-navy-900">${escapeHtml(doc.label)}</span>
+                <span class="font-semibold text-navy-900">${escapeHtml(doc.partner_name ? doc.label + ' (' + doc.partner_name + ')' : doc.label)}</span>
                 <span class="text-slate-400">•</span>
                 <span>${escapeHtml(doc.doc_type)} ${doc.number ? '(' + escapeHtml(doc.number) + ')' : ''}</span>
                 <span class="text-slate-400">•</span>
@@ -1120,7 +1162,12 @@ notify pgrst, 'reload schema';</pre>
           (c.cr_no || '').toLowerCase().includes(q) ||
           (c.mobile || '').toLowerCase().includes(q) ||
           (c.email || '').toLowerCase().includes(q) ||
-          docs.some(d => (d.label || '').toLowerCase().includes(q) || (d.number || '').toLowerCase().includes(q));
+          docs.some(d =>
+            (d.label || '').toLowerCase().includes(q) ||
+            (d.partner_name || '').toLowerCase().includes(q) ||
+            (d.mobile || '').toLowerCase().includes(q) ||
+            (d.number || '').toLowerCase().includes(q)
+          );
 
         if (!matchesQuery) return false;
 
@@ -1393,7 +1440,7 @@ notify pgrst, 'reload schema';</pre>
           <div>
             <span class="inline-block px-2.5 py-0.5 rounded-md bg-qatar-700 text-white text-[11px] font-bold uppercase tracking-wider mb-1.5">GKBS Qatar Company Report</span>
             <h3 class="text-xl font-extrabold text-slate-900">${escapeHtml(company.company_name)}</h3>
-            <p class="text-xs text-slate-500 mt-0.5">CR Number: <strong class="text-slate-800">${escapeHtml(company.cr_no)}</strong> • Generated on ${new Date().toLocaleDateString()}</p>
+            <p class="text-xs text-slate-500 mt-0.5">CR Number: <strong class="text-slate-800">${escapeHtml(company.cr_no)}</strong></p>
           </div>
           <div class="text-right text-xs text-slate-500">
             <p class="font-bold text-navy-900">GKBS Corporate Vault</p>
@@ -1443,25 +1490,20 @@ notify pgrst, 'reload schema';</pre>
                     <th class="py-2 px-3">Document</th>
                     <th class="py-2 px-3">Ref / No.</th>
                     <th class="py-2 px-3">Expiry Date</th>
-                    <th class="py-2 px-3">Status</th>
                     <th class="py-2 px-3 no-print">File</th>
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
-                  ${corporateDocs.map(d => {
-                    const exp = getExpiryStatus(d.expiry_date);
-                    return `
-                      <tr>
-                        <td class="py-2.5 px-3 font-semibold text-slate-900">${escapeHtml(d.label)}</td>
-                        <td class="py-2.5 px-3 text-slate-600">${escapeHtml(d.number || '—')}</td>
-                        <td class="py-2.5 px-3 text-slate-600">${escapeHtml(d.expiry_date || '—')}</td>
-                        <td class="py-2.5 px-3 font-semibold ${exp.status === 'expired' ? 'text-red-600' : (exp.status === 'expiring' ? 'text-amber-700' : 'text-emerald-700')}">${escapeHtml(exp.label)}</td>
-                        <td class="py-2.5 px-3 no-print">
-                          ${d.file_url ? `<a href="${d.file_url}" target="_blank" class="text-qatar-700 font-semibold hover:underline">Open File</a>` : `<span class="text-slate-400">None</span>`}
-                        </td>
-                      </tr>
-                    `;
-                  }).join('')}
+                  ${corporateDocs.map(d => `
+                    <tr>
+                      <td class="py-2.5 px-3 font-semibold text-slate-900">${escapeHtml(d.label)}</td>
+                      <td class="py-2.5 px-3 text-slate-600">${escapeHtml(d.number || '—')}</td>
+                      <td class="py-2.5 px-3 text-slate-600">${escapeHtml(d.expiry_date || '—')}</td>
+                      <td class="py-2.5 px-3 no-print">
+                        ${d.file_url ? `<a href="${d.file_url}" target="_blank" class="text-qatar-700 font-semibold hover:underline">Open File</a>` : `<span class="text-slate-400">None</span>`}
+                      </td>
+                    </tr>
+                  `).join('')}
                 </tbody>
               </table>
             </div>
@@ -1478,30 +1520,29 @@ notify pgrst, 'reload schema';</pre>
                 <table class="w-full text-xs text-left border-collapse">
                   <thead>
                     <tr class="bg-slate-50 text-slate-600 border-b border-slate-200">
-                      <th class="py-2 px-3">Partner</th>
+                      <th class="py-2 px-3">Partner Tab</th>
+                      <th class="py-2 px-3">Partner Name</th>
+                      <th class="py-2 px-3">Mobile</th>
                       <th class="py-2 px-3">ID Type</th>
                       <th class="py-2 px-3">ID Number</th>
                       <th class="py-2 px-3">Expiry Date</th>
-                      <th class="py-2 px-3">Status</th>
                       <th class="py-2 px-3 no-print">File</th>
                     </tr>
                   </thead>
                   <tbody class="divide-y divide-slate-100">
-                    ${partnerDocs.map(p => {
-                      const exp = getExpiryStatus(p.expiry_date);
-                      return `
-                        <tr>
-                          <td class="py-2.5 px-3 font-semibold text-slate-900">${escapeHtml(p.label)}</td>
-                          <td class="py-2.5 px-3 text-slate-700 font-medium">${escapeHtml(p.doc_type || 'QID')}</td>
-                          <td class="py-2.5 px-3 text-slate-600">${escapeHtml(p.number || '—')}</td>
-                          <td class="py-2.5 px-3 text-slate-600">${escapeHtml(p.expiry_date || '—')}</td>
-                          <td class="py-2.5 px-3 font-semibold ${exp.status === 'expired' ? 'text-red-600' : (exp.status === 'expiring' ? 'text-amber-700' : 'text-emerald-700')}">${escapeHtml(exp.label)}</td>
-                          <td class="py-2.5 px-3 no-print">
-                            ${p.file_url ? `<a href="${p.file_url}" target="_blank" class="text-qatar-700 font-semibold hover:underline">Open File</a>` : `<span class="text-slate-400">None</span>`}
-                          </td>
-                        </tr>
-                      `;
-                    }).join('')}
+                    ${partnerDocs.map(p => `
+                      <tr>
+                        <td class="py-2.5 px-3 font-semibold text-slate-900">${escapeHtml(p.label)}</td>
+                        <td class="py-2.5 px-3 font-semibold text-slate-900">${escapeHtml(p.partner_name || '—')}</td>
+                        <td class="py-2.5 px-3 text-slate-600">${escapeHtml(p.mobile || '—')}</td>
+                        <td class="py-2.5 px-3 text-slate-700 font-medium">${escapeHtml(p.doc_type || 'QID')}</td>
+                        <td class="py-2.5 px-3 text-slate-600">${escapeHtml(p.number || '—')}</td>
+                        <td class="py-2.5 px-3 text-slate-600">${escapeHtml(p.expiry_date || '—')}</td>
+                        <td class="py-2.5 px-3 no-print">
+                          ${p.file_url ? `<a href="${p.file_url}" target="_blank" class="text-qatar-700 font-semibold hover:underline">Open File</a>` : `<span class="text-slate-400">None</span>`}
+                        </td>
+                      </tr>
+                    `).join('')}
                   </tbody>
                 </table>
               </div>
@@ -1531,7 +1572,7 @@ notify pgrst, 'reload schema';</pre>
       }
 
       html += `
-        <div class="pt-4 border-t border-slate-200 text-center text-[11px] text-slate-400">
+        <div class="pt-4 border-t border-slate-200 text-center text-[11px] text-slate-500">
           by GKBS office
         </div>
       `;
@@ -1604,7 +1645,7 @@ notify pgrst, 'reload schema';</pre>
     function addDocumentRow(category) {
       const partnerCount = modalDocuments.filter(d => d.category === 'partner').length + 1;
       const newDoc = category === 'partner'
-        ? { id: 'doc-' + Date.now(), category: 'partner', label: `Partner ${partnerCount}`, doc_type: 'QID', number: '', expiry_date: '', file_url: '', file_name: '', file_path: '' }
+        ? { id: 'doc-' + Date.now(), category: 'partner', label: `Partner ${partnerCount}`, partner_name: '', mobile: '', doc_type: 'QID', number: '', expiry_date: '', file_url: '', file_name: '', file_path: '' }
         : { id: 'doc-' + Date.now(), category: 'other', label: 'Additional Document', doc_type: 'Other', number: '', expiry_date: '', file_url: '', file_name: '', file_path: '' };
 
       modalDocuments.push(newDoc);
@@ -1622,7 +1663,7 @@ notify pgrst, 'reload schema';</pre>
     function updateModalDocField(index, field, value) {
       if (modalDocuments[index]) {
         modalDocuments[index][field] = value;
-        if (field === 'expiry_date') {
+        if (field === 'expiry_date' || field === 'doc_type') {
           renderModalDocuments();
           lucide.createIcons();
         }
@@ -1657,7 +1698,7 @@ notify pgrst, 'reload schema';</pre>
                 </span>
                 ${isCustomEditable ? `
                   <input type="text" value="${escapeHtml(doc.label)}" onchange="updateModalDocField(${idx}, 'label', this.value)"
-                    placeholder="${isPartner ? 'Partner Full Name' : 'Document Title'}"
+                    placeholder="${isPartner ? 'Partner Tab (e.g., Partner 1)' : 'Document Title'}"
                     class="font-bold text-sm text-slate-900 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 w-full max-w-xs focus:outline-none focus:border-qatar-700" />
                 ` : `
                   <span class="font-bold text-sm text-slate-900">${escapeHtml(doc.label)}</span>
@@ -1671,6 +1712,23 @@ notify pgrst, 'reload schema';</pre>
                 </button>
               ` : ''}
             </div>
+
+            ${isPartner ? `
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-500 mb-1">Partner Name</label>
+                  <input type="text" value="${escapeHtml(doc.partner_name || '')}" onchange="updateModalDocField(${idx}, 'partner_name', this.value)"
+                    placeholder="Enter partner full name..."
+                    class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:border-qatar-700" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-500 mb-1">Partner Mobile Number</label>
+                  <input type="tel" value="${escapeHtml(doc.mobile || '')}" onchange="updateModalDocField(${idx}, 'mobile', this.value)"
+                    placeholder="+974 5500 0000"
+                    class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:border-qatar-700" />
+                </div>
+              </div>
+            ` : ''}
 
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
               ${isPartner ? `
