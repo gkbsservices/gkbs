@@ -40,7 +40,6 @@
   </script>
 
   <style>
-    /* Custom scrollbar for sleek dashboard look */
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
@@ -74,16 +73,12 @@
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-qatar-700 selection:text-white">
 
-  <!-- ===================================================================== -->
-  <!-- TOAST NOTIFICATION CONTAINER (Replaces alert/confirm)                 -->
-  <!-- ===================================================================== -->
+  <!-- TOAST NOTIFICATION CONTAINER -->
   <div id="toast-container" class="fixed top-4 right-4 z-[100] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
-  <!-- ===================================================================== -->
-  <!-- CONFIRMATION MODAL (Replaces window.confirm)                          -->
-  <!-- ===================================================================== -->
+  <!-- CONFIRMATION MODAL -->
   <div id="confirm-modal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-[90] hidden items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 animate-fade-in">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
       <div class="flex items-center gap-3 text-red-600 mb-3">
         <div class="w-10 h-10 rounded-xl bg-red-50 flex items-center justify-center shrink-0">
           <i data-lucide="alert-triangle" class="w-5 h-5"></i>
@@ -98,9 +93,7 @@
     </div>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- LOGIN SCREEN (ONLY LOGIN ID / EMAIL & PASSWORD)                       -->
-  <!-- ===================================================================== -->
+  <!-- LOGIN SCREEN (ONLY LOGIN ID / EMAIL & PASSWORD) -->
   <div id="login-screen" class="min-h-screen flex items-center justify-center bg-gradient-to-br from-navy-950 via-navy-900 to-slate-900 p-4">
     <div class="w-full max-w-md">
       <div class="bg-white rounded-3xl shadow-2xl overflow-hidden border border-slate-200/80">
@@ -150,9 +143,7 @@
     </div>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- MAIN APPLICATION SHELL                                                -->
-  <!-- ===================================================================== -->
+  <!-- MAIN APPLICATION SHELL -->
   <div id="app-shell" class="hidden min-h-screen flex flex-col lg:flex-row">
 
     <!-- Mobile Sidebar Backdrop -->
@@ -160,7 +151,6 @@
 
     <!-- SIDEBAR -->
     <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-72 bg-navy-900 text-slate-300 flex flex-col transition-transform duration-300 -translate-x-full lg:translate-x-0 border-r border-slate-800 shrink-0">
-      <!-- Brand Header -->
       <div class="p-6 border-b border-slate-800/80 flex items-center justify-between">
         <div class="flex items-center gap-3">
           <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-qatar-700 to-qatar-800 text-white font-extrabold text-lg flex items-center justify-center shadow-md shadow-qatar-700/30">
@@ -176,7 +166,6 @@
         </button>
       </div>
 
-      <!-- Navigation Links -->
       <nav class="flex-1 p-4 space-y-1.5 overflow-y-auto">
         <p class="px-3 text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-2">Main Menu</p>
 
@@ -229,7 +218,6 @@
         </div>
       </nav>
 
-      <!-- Storage Meter & User Footer -->
       <div class="p-4 border-t border-slate-800/80 bg-navy-950/50 space-y-3">
         <div class="bg-slate-900/90 rounded-xl p-3 border border-slate-800">
           <div class="flex items-center justify-between text-xs mb-1.5">
@@ -285,11 +273,8 @@
       <!-- CONTENT VIEWS -->
       <main class="flex-1 p-4 sm:p-8 max-w-7xl w-full mx-auto space-y-6">
 
-        <!-- =============================================================== -->
-        <!-- TAB 1: EXECUTIVE DASHBOARD                                      -->
-        <!-- =============================================================== -->
+        <!-- TAB 1: EXECUTIVE DASHBOARD -->
         <section id="view-dashboard" class="space-y-6">
-          <!-- KPI Cards -->
           <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
             <div onclick="switchTab('companies')" class="cursor-pointer bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs hover:shadow-md hover:border-slate-300 transition group">
               <div class="flex items-center justify-between">
@@ -336,9 +321,7 @@
             </div>
           </div>
 
-          <!-- Split Expiry Alert Center (Expiring Soon vs Expired) -->
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <!-- Expiring Soon (Within 30 Days) -->
             <div class="bg-white rounded-2xl border border-amber-200 shadow-xs overflow-hidden flex flex-col">
               <div class="bg-gradient-to-r from-amber-50 to-orange-50 px-5 py-4 border-b border-amber-200/80 flex items-center justify-between">
                 <div class="flex items-center gap-2.5">
@@ -352,12 +335,9 @@
                 </div>
                 <button onclick="switchTab('expiring')" class="text-xs font-semibold text-amber-700 hover:text-amber-900">View All &rarr;</button>
               </div>
-              <div id="dashboard-expiring-list" class="divide-y divide-slate-100 max-h-96 overflow-y-auto">
-                <!-- Populated dynamically -->
-              </div>
+              <div id="dashboard-expiring-list" class="divide-y divide-slate-100 max-h-96 overflow-y-auto"></div>
             </div>
 
-            <!-- Expired Documents (Separate Red Section) -->
             <div class="bg-white rounded-2xl border border-red-200 shadow-xs overflow-hidden flex flex-col">
               <div class="bg-gradient-to-r from-red-50 to-rose-50 px-5 py-4 border-b border-red-200/80 flex items-center justify-between">
                 <div class="flex items-center gap-2.5">
@@ -371,13 +351,10 @@
                 </div>
                 <button onclick="switchTab('expired')" class="text-xs font-semibold text-red-700 hover:text-red-900">View All &rarr;</button>
               </div>
-              <div id="dashboard-expired-list" class="divide-y divide-slate-100 max-h-96 overflow-y-auto">
-                <!-- Populated dynamically -->
-              </div>
+              <div id="dashboard-expired-list" class="divide-y divide-slate-100 max-h-96 overflow-y-auto"></div>
             </div>
           </div>
 
-          <!-- Recent Companies Quick Access -->
           <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
             <div class="px-6 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
               <div>
@@ -388,17 +365,12 @@
                 Browse All 300+ Companies
               </button>
             </div>
-            <div id="dashboard-recent-companies" class="divide-y divide-slate-100">
-              <!-- Populated dynamically -->
-            </div>
+            <div id="dashboard-recent-companies" class="divide-y divide-slate-100"></div>
           </div>
         </section>
 
-        <!-- =============================================================== -->
-        <!-- TAB 2: ALL COMPANIES (Search, Filter, Pagination for 300+ Co.)  -->
-        <!-- =============================================================== -->
+        <!-- TAB 2: ALL COMPANIES -->
         <section id="view-companies" class="hidden space-y-5">
-          <!-- Search & Filter Bar -->
           <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs flex flex-col md:flex-row gap-3">
             <div class="relative flex-1">
               <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
@@ -419,12 +391,8 @@
             </div>
           </div>
 
-          <!-- Companies Grid / Table -->
-          <div id="companies-list-container" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-            <!-- Populated dynamically -->
-          </div>
+          <div id="companies-list-container" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
 
-          <!-- Pagination Controls (Optimized for 300+ Companies) -->
           <div id="pagination-controls" class="flex flex-wrap items-center justify-between gap-4 bg-white px-5 py-3.5 rounded-2xl border border-slate-200 text-xs text-slate-600">
             <span id="pagination-info">Showing 0 of 0 companies</span>
             <div class="flex items-center gap-2">
@@ -435,9 +403,7 @@
           </div>
         </section>
 
-        <!-- =============================================================== -->
-        <!-- TAB 3: EXPIRING SOON (<= 30 DAYS DEDICATED VIEW)                -->
-        <!-- =============================================================== -->
+        <!-- TAB 3: EXPIRING SOON -->
         <section id="view-expiring" class="hidden space-y-4">
           <div class="bg-amber-50 border border-amber-200 rounded-2xl p-5 flex items-center justify-between gap-4">
             <div class="flex items-center gap-3.5">
@@ -450,15 +416,10 @@
               </div>
             </div>
           </div>
-
-          <div id="full-expiring-list" class="bg-white rounded-2xl border border-slate-200 divide-y divide-slate-100 overflow-hidden shadow-xs">
-            <!-- Populated dynamically -->
-          </div>
+          <div id="full-expiring-list" class="bg-white rounded-2xl border border-slate-200 divide-y divide-slate-100 overflow-hidden shadow-xs"></div>
         </section>
 
-        <!-- =============================================================== -->
-        <!-- TAB 4: EXPIRED DOCUMENTS (DEDICATED RED VIEW)                   -->
-        <!-- =============================================================== -->
+        <!-- TAB 4: EXPIRED DOCUMENTS -->
         <section id="view-expired" class="hidden space-y-4">
           <div class="bg-red-50 border border-red-200 rounded-2xl p-5 flex items-center justify-between gap-4">
             <div class="flex items-center gap-3.5">
@@ -471,15 +432,10 @@
               </div>
             </div>
           </div>
-
-          <div id="full-expired-list" class="bg-white rounded-2xl border border-slate-200 divide-y divide-slate-100 overflow-hidden shadow-xs">
-            <!-- Populated dynamically -->
-          </div>
+          <div id="full-expired-list" class="bg-white rounded-2xl border border-slate-200 divide-y divide-slate-100 overflow-hidden shadow-xs"></div>
         </section>
 
-        <!-- =============================================================== -->
-        <!-- TAB 5: AUDIT TRACKER (YEARLY AUDIT REMARKS)                     -->
-        <!-- =============================================================== -->
+        <!-- TAB 5: AUDIT TRACKER -->
         <section id="view-audits" class="hidden space-y-4">
           <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
@@ -494,22 +450,16 @@
               </select>
             </div>
           </div>
-
-          <div id="full-audits-list" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <!-- Populated dynamically -->
-          </div>
+          <div id="full-audits-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
         </section>
 
       </main>
     </div>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- COMPANY DETAIL / EDIT & DOCUMENT VAULT MODAL                          -->
-  <!-- ===================================================================== -->
+  <!-- COMPANY DETAIL / EDIT & DOCUMENT VAULT MODAL -->
   <div id="company-modal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-xs z-50 hidden overflow-y-auto p-2 sm:p-6">
     <div class="bg-white rounded-3xl max-w-5xl w-full mx-auto shadow-2xl border border-slate-200 overflow-hidden my-auto">
-      <!-- Modal Header -->
       <div class="bg-navy-900 text-white px-6 py-5 flex items-center justify-between gap-4">
         <div class="flex items-center gap-3 min-w-0">
           <div class="w-10 h-10 rounded-xl bg-qatar-700 flex items-center justify-center font-bold shrink-0">
@@ -525,11 +475,9 @@
         </button>
       </div>
 
-      <!-- Modal Body -->
       <div class="p-6 space-y-6 max-h-[82vh] overflow-y-auto">
         <input type="hidden" id="edit-company-id" />
 
-        <!-- SECTION 1: BASIC COMPANY & CONTACT DETAILS -->
         <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200/80 space-y-4">
           <div class="flex items-center justify-between">
             <h3 class="text-xs font-bold uppercase tracking-wider text-navy-900 flex items-center gap-2">
@@ -572,7 +520,6 @@
           </div>
         </div>
 
-        <!-- SECTION 2: CORPORATE & PARTNER DOCUMENTS VAULT -->
         <div class="space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
@@ -597,13 +544,9 @@
             </div>
           </div>
 
-          <!-- Dynamic Document Cards Container -->
-          <div id="modal-documents-list" class="space-y-3">
-            <!-- Populated dynamically -->
-          </div>
+          <div id="modal-documents-list" class="space-y-3"></div>
         </div>
 
-        <!-- SECTION 3: YEARLY AUDIT REMARKS -->
         <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200/80 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -620,13 +563,10 @@
             </button>
           </div>
 
-          <div id="modal-audits-list" class="space-y-2.5">
-            <!-- Populated dynamically -->
-          </div>
+          <div id="modal-audits-list" class="space-y-2.5"></div>
         </div>
       </div>
 
-      <!-- Modal Footer -->
       <div class="bg-slate-50 px-6 py-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
         <button type="button" id="delete-company-btn" onclick="confirmDeleteCurrentCompany()" class="hidden px-4 py-2.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 text-xs font-semibold flex items-center gap-1.5 transition">
           <i data-lucide="trash-2" class="w-4 h-4"></i>
@@ -645,9 +585,7 @@
     </div>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- DOCUMENT PREVIEW & DIRECT PRINT MODAL                                 -->
-  <!-- ===================================================================== -->
+  <!-- DOCUMENT PREVIEW & DIRECT PRINT MODAL -->
   <div id="preview-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-xs z-[70] hidden items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-4xl w-full h-[88vh] flex flex-col overflow-hidden shadow-2xl">
       <div class="bg-navy-900 text-white px-6 py-4 flex items-center justify-between gap-3">
@@ -672,15 +610,11 @@
         </div>
       </div>
 
-      <div id="preview-body" class="flex-1 bg-slate-100 flex items-center justify-center overflow-auto p-4">
-        <!-- Injected PDF iframe or JPG img -->
-      </div>
+      <div id="preview-body" class="flex-1 bg-slate-100 flex items-center justify-center overflow-auto p-4"></div>
     </div>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- SUPABASE SETUP & FREE TIER GUIDE MODAL                                -->
-  <!-- ===================================================================== -->
+  <!-- SUPABASE SETUP & FREE TIER GUIDE MODAL -->
   <div id="setup-modal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-xs z-[80] hidden overflow-y-auto p-4">
     <div class="bg-white rounded-3xl max-w-3xl w-full mx-auto shadow-2xl border border-slate-200 overflow-hidden my-6">
       <div class="bg-navy-900 text-white px-6 py-5 flex items-center justify-between">
@@ -699,7 +633,6 @@
       </div>
 
       <div class="p-6 space-y-5 max-h-[80vh] overflow-y-auto text-sm text-slate-700">
-        <!-- Free Tier Info Card -->
         <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 space-y-2">
           <h3 class="font-bold text-emerald-900 flex items-center gap-2">
             <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600"></i>
@@ -712,7 +645,6 @@
           </ul>
         </div>
 
-        <!-- Step 1 -->
         <div class="space-y-2">
           <h4 class="font-bold text-slate-900">Step 1: Run This SQL in Supabase SQL Editor</h4>
           <p class="text-xs text-slate-500">Go to your Supabase Project &rarr; <strong>SQL Editor</strong> &rarr; New Query &rarr; Paste and click <strong>Run</strong>:</p>
@@ -721,51 +653,47 @@
               <i data-lucide="copy" class="w-3.5 h-3.5"></i>
               <span>Copy SQL</span>
             </button>
-            <pre id="supabase-sql-code" class="bg-slate-950 text-emerald-300 p-4 rounded-2xl text-xs overflow-x-auto leading-relaxed font-mono">-- 1. Create Companies Table
-create table if not exists public.companies (
+            <pre id="supabase-sql-code" class="bg-slate-950 text-emerald-300 p-4 rounded-2xl text-xs overflow-x-auto leading-relaxed font-mono">create table if not exists public.companies (
   id uuid default gen_random_uuid() primary key,
   company_name text not null,
   cr_no text not null,
-  mobile text,
-  whatsapp text,
-  email text,
-  documents jsonb default '[]'::jsonb,
-  audits jsonb default '[]'::jsonb,
   created_at timestamptz default now()
 );
 
--- 2. Enable Row Level Security (Single Admin Access Only)
+alter table public.companies add column if not exists mobile text;
+alter table public.companies add column if not exists whatsapp text;
+alter table public.companies add column if not exists email text;
+alter table public.companies add column if not exists documents jsonb default '[]'::jsonb;
+alter table public.companies add column if not exists audits jsonb default '[]'::jsonb;
+alter table public.companies add column if not exists created_at timestamptz default now();
+
+grant usage on schema public to authenticated;
+grant all on table public.companies to authenticated;
+
 alter table public.companies enable row level security;
+
+drop policy if exists "Authenticated admin full access" on public.companies;
+drop policy if exists "Authenticated user full access to companies" on public.companies;
 
 create policy "Authenticated admin full access"
 on public.companies for all
 to authenticated
-using (true)
-with check (true);
+using (auth.uid() is not null)
+with check (auth.uid() is not null);
 
--- 3. Create Storage Bucket 'gkbs-docs' (Public URLs with Auth Upload/Delete)
 insert into storage.buckets (id, name, public)
 values ('gkbs-docs', 'gkbs-docs', true)
 on conflict (id) do nothing;
 
+drop policy if exists "Authenticated users can upload/update/delete docs" on storage.objects;
 create policy "Authenticated users can upload/update/delete docs"
 on storage.objects for all
 to authenticated
-using (bucket_id = 'gkbs-docs')
-with check (bucket_id = 'gkbs-docs');</pre>
+using (bucket_id = 'gkbs-docs' and auth.uid() is not null)
+with check (bucket_id = 'gkbs-docs' and auth.uid() is not null);
+
+notify pgrst, 'reload schema';</pre>
           </div>
-        </div>
-
-        <!-- Step 2 -->
-        <div class="space-y-1.5">
-          <h4 class="font-bold text-slate-900">Step 2: Create Your Single Admin User</h4>
-          <p class="text-xs text-slate-600">In Supabase Dashboard &rarr; <strong>Authentication &rarr; Users</strong> &rarr; Click <strong>Add User &rarr; Create New User</strong> with your email &amp; password (disable public signups in Authentication &rarr; Providers &rarr; Email).</p>
-        </div>
-
-        <!-- Step 3 -->
-        <div class="space-y-1.5">
-          <h4 class="font-bold text-slate-900">Step 3: Host on GitHub Pages</h4>
-          <p class="text-xs text-slate-600">Your Supabase Project URL and Anon Key are already configured in <code class="bg-slate-100 px-1.5 py-0.5 rounded">index.html</code>. Upload to GitHub and enable <strong>Settings &rarr; Pages</strong> for permanent access across devices.</p>
         </div>
       </div>
 
@@ -775,19 +703,11 @@ with check (bucket_id = 'gkbs-docs');</pre>
     </div>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- APPLICATION JAVASCRIPT                                                -->
-  <!-- ===================================================================== -->
   <script>
-    /**
-     * =========================================================================
-     * PERMANENT SUPABASE CONFIGURATION (GKBS QATAR)
-     * =========================================================================
-     */
     const SUPABASE_URL = 'https://imskmdsnmfyofevrlxoa.supabase.co';
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imltc2ttZHNubWZ5b2ZldnJseG9hIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxMTQ0MDYsImV4cCI6MjExMTY5MDQwNn0.qn9AlhZYIzoGMDp3fu6abydOxB9UfAGKBdSfr-njgE0';
     const STORAGE_BUCKET = 'gkbs-docs';
-    const MAX_FILE_SIZE_BYTES = 500 * 1024; // Strict 500 KB limit
+    const MAX_FILE_SIZE_BYTES = 500 * 1024;
 
     const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
       auth: {
@@ -797,7 +717,6 @@ with check (bucket_id = 'gkbs-docs');</pre>
       }
     });
 
-    // Application State
     let allCompanies = [];
     let filteredCompanies = [];
     let currentPage = 1;
@@ -808,7 +727,6 @@ with check (bucket_id = 'gkbs-docs');</pre>
     let currentPreviewUrl = '';
     let currentPreviewType = '';
 
-    // Standard Qatar corporate document presets
     const DEFAULT_DOC_TEMPLATES = [
       { category: 'cr', label: 'CR (Commercial Registration)', doc_type: 'CR', number: '', expiry_date: '', file_url: '', file_name: '', file_path: '' },
       { category: 'trade_license', label: 'Trade License', doc_type: 'Trade License', number: '', expiry_date: '', file_url: '', file_name: '', file_path: '' },
@@ -818,24 +736,16 @@ with check (bucket_id = 'gkbs-docs');</pre>
       { category: 'other', label: 'Other Document', doc_type: 'Other', number: '', expiry_date: '', file_url: '', file_name: '', file_path: '' }
     ];
 
-    /**
-     * =========================================================================
-     * INITIALIZATION & AUTHENTICATION
-     * =========================================================================
-     */
     window.onload = async function () {
       lucide.createIcons();
 
-      // Password visibility toggle
       document.getElementById('toggle-password').addEventListener('click', () => {
         const pwdInput = document.getElementById('login-password');
         pwdInput.type = pwdInput.type === 'password' ? 'text' : 'password';
       });
 
-      // Login Form Submit
       document.getElementById('login-form').addEventListener('submit', handleLogin);
 
-      // Check existing Supabase session
       try {
         const { data: { session } } = await supabaseClient.auth.getSession();
         if (session && session.user) {
@@ -885,11 +795,6 @@ with check (bucket_id = 'gkbs-docs');</pre>
       location.reload();
     }
 
-    /**
-     * =========================================================================
-     * DATA FETCHING & EXPIRY ENGINE (30-DAY RULE)
-     * =========================================================================
-     */
     async function fetchCompanies(showToastFeedback = false) {
       const syncIcon = document.getElementById('sync-icon');
       if (syncIcon) syncIcon.classList.add('animate-spin');
@@ -912,9 +817,6 @@ with check (bucket_id = 'gkbs-docs');</pre>
       }
     }
 
-    /**
-     * Calculates days remaining between today (midnight local) and expiryDateStr (YYYY-MM-DD)
-     */
     function getExpiryStatus(expiryDateStr) {
       if (!expiryDateStr) return { status: 'none', days: null, label: 'No Expiry Set' };
 
@@ -1107,11 +1009,6 @@ with check (bucket_id = 'gkbs-docs');</pre>
       }).join('');
     }
 
-    /**
-     * =========================================================================
-     * COMPANIES DIRECTORY (SEARCH, FILTER & PAGINATION FOR 300+ COMPANIES)
-     * =========================================================================
-     */
     function handleSearchFilter() {
       const q = (document.getElementById('company-search-input')?.value || '').toLowerCase().trim();
       const statusFilter = document.getElementById('company-status-filter')?.value || 'all';
@@ -1240,11 +1137,6 @@ with check (bucket_id = 'gkbs-docs');</pre>
       lucide.createIcons();
     }
 
-    /**
-     * =========================================================================
-     * AUDIT TRACKER VIEW
-     * =========================================================================
-     */
     function renderAuditView() {
       const filter = document.getElementById('audit-filter-select')?.value || 'all';
       const container = document.getElementById('full-audits-list');
@@ -1291,11 +1183,6 @@ with check (bucket_id = 'gkbs-docs');</pre>
       `).join('');
     }
 
-    /**
-     * =========================================================================
-     * COMPANY MODAL: ADD / EDIT, DYNAMIC PARTNER TABS & 500 KB UPLOAD
-     * =========================================================================
-     */
     function openCompanyModal(companyId = null) {
       const modal = document.getElementById('company-modal');
       const deleteBtn = document.getElementById('delete-company-btn');
@@ -1468,9 +1355,6 @@ with check (bucket_id = 'gkbs-docs');</pre>
       }).join('');
     }
 
-    /**
-     * Strict 500 KB & PDF/JPG Validation + Cloud Upload
-     */
     async function handleDocumentFileUpload(event, docIndex) {
       const file = event.target.files[0];
       if (!file) return;
@@ -1520,11 +1404,6 @@ with check (bucket_id = 'gkbs-docs');</pre>
       }
     }
 
-    /**
-     * =========================================================================
-     * AUDIT ROWS INSIDE MODAL
-     * =========================================================================
-     */
     function addAuditRow() {
       const nextYear = String(new Date().getFullYear());
       modalAudits.unshift({ year: nextYear, status: 'Pending', remark: '' });
@@ -1579,15 +1458,13 @@ with check (bucket_id = 'gkbs-docs');</pre>
       `).join('');
     }
 
-    /**
-     * =========================================================================
-     * SAVE & DELETE COMPANY RECORD
-     * =========================================================================
-     */
     async function saveCompany() {
       const id = document.getElementById('edit-company-id').value;
       const companyName = document.getElementById('field-company-name').value.trim();
       const crNo = document.getElementById('field-cr-no').value.trim();
+      const mobile = document.getElementById('field-mobile').value.trim();
+      const whatsapp = document.getElementById('field-whatsapp').value.trim();
+      const email = document.getElementById('field-email').value.trim();
 
       if (!companyName || !crNo) {
         showToast('Please enter both Company Name and CR Number.', 'error');
@@ -1597,9 +1474,9 @@ with check (bucket_id = 'gkbs-docs');</pre>
       const payload = {
         company_name: companyName,
         cr_no: crNo,
-        mobile: document.getElementById('field-mobile').value.trim(),
-        whatsapp: document.getElementById('field-whatsapp').value.trim(),
-        email: document.getElementById('field-email').value.trim(),
+        mobile,
+        whatsapp,
+        email,
         documents: modalDocuments,
         audits: modalAudits
       };
@@ -1609,13 +1486,31 @@ with check (bucket_id = 'gkbs-docs');</pre>
       saveBtn.innerHTML = '<span>Saving...</span>';
 
       try {
+        let error = null;
         if (id) {
-          const { error } = await supabaseClient.from('companies').update(payload).eq('id', id);
-          if (error) throw error;
+          const res = await supabaseClient.from('companies').update(payload).eq('id', id);
+          error = res.error;
         } else {
-          const { error } = await supabaseClient.from('companies').insert([payload]);
-          if (error) throw error;
+          const res = await supabaseClient.from('companies').insert([payload]);
+          error = res.error;
         }
+
+        // Fallback if a table has jsonb `contact` column instead of separate contact columns
+        if (error && /column .* of 'companies'/i.test(error.message || '')) {
+          const fallbackPayload = {
+            company_name: companyName,
+            cr_no: crNo,
+            contact: { mobile, whatsapp, email },
+            documents: modalDocuments,
+            audits: modalAudits
+          };
+          const retryRes = id
+            ? await supabaseClient.from('companies').update(fallbackPayload).eq('id', id)
+            : await supabaseClient.from('companies').insert([fallbackPayload]);
+          error = retryRes.error;
+        }
+
+        if (error) throw error;
 
         await fetchCompanies();
         closeCompanyModal();
@@ -1652,11 +1547,6 @@ with check (bucket_id = 'gkbs-docs');</pre>
       );
     }
 
-    /**
-     * =========================================================================
-     * DOCUMENT PREVIEW & DIRECT CLOUD PRINT (PDF & JPG)
-     * =========================================================================
-     */
     function openPreviewModal(docIndex) {
       const doc = modalDocuments[docIndex];
       if (!doc || !doc.file_url) return;
@@ -1712,11 +1602,6 @@ with check (bucket_id = 'gkbs-docs');</pre>
       }
     }
 
-    /**
-     * =========================================================================
-     * NAVIGATION, MODALS & UTILITIES
-     * =========================================================================
-     */
     function switchTab(tabName) {
       const tabs = ['dashboard', 'companies', 'expiring', 'expired', 'audits'];
       const titles = {
