@@ -1,0 +1,2022 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GKBS | Qatar Corporate Document & Compliance Portal</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Supabase JS SDK v2 -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              800: '#1e293b',
+              900: '#0f172a',
+              950: '#020617',
+            },
+            qatar: {
+              600: '#9e1940',
+              700: '#8A1538',
+              800: '#6d102c',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Custom scrollbar for sleek dashboard look */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #print-area, #print-area * {
+        visibility: visible;
+      }
+      #print-area {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-qatar-700 selection:text-white">
+
+  <!-- ===================================================================== -->
+  <!-- TOAST NOTIFICATION CONTAINER (Replaces alert/confirm)                 -->
+  <!-- ===================================================================== -->
+  <div id="toast-container" class="fixed top-4 right-4 z-[100] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- ===================================================================== -->
+  <!-- CONFIRMATION MODAL (Replaces window.confirm)                          -->
+  <!-- ===================================================================== -->
+  <div id="confirm-modal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-[90] hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 animate-fade-in">
+      <div class="flex items-center gap-3 text-red-600 mb-3">
+        <div class="w-10 h-10 rounded-xl bg-red-50 flex items-center justify-center shrink-0">
+          <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+        </div>
+        <h3 id="confirm-title" class="text-lg font-bold text-slate-900">Confirm Action</h3>
+      </div>
+      <p id="confirm-message" class="text-sm text-slate-600 mb-6 leading-relaxed">Are you sure you want to proceed?</p>
+      <div class="flex justify-end gap-3">
+        <button id="confirm-cancel-btn" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition">Cancel</button>
+        <button id="confirm-ok-btn" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-red-600 hover:bg-red-700 shadow-sm transition">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- LOGIN SCREEN (Single-Admin Authentication)                            -->
+  <!-- ===================================================================== -->
+  <div id="login-screen" class="min-h-screen flex items-center justify-center bg-gradient-to-br from-navy-950 via-navy-900 to-slate-900 p-4">
+    <div class="w-full max-w-md">
+      <!-- Demo/Setup Warning Banner on Login -->
+      <div id="login-demo-banner" class="hidden mb-4 bg-amber-500/15 border border-amber-400/30 text-amber-200 rounded-2xl p-4 text-xs leading-relaxed">
+        <div class="flex items-start gap-2.5">
+          <i data-lucide="info" class="w-4 h-4 text-amber-400 shrink-0 mt-0.5"></i>
+          <div>
+            <p class="font-semibold text-amber-300">Demo Preview Mode Active</p>
+            <p class="mt-0.5">Paste your <code class="bg-black/30 px-1 rounded">SUPABASE_URL</code> &amp; <code class="bg-black/30 px-1 rounded">SUPABASE_ANON_KEY</code> in <code class="bg-black/30 px-1 rounded">index.html</code> for permanent cloud storage. Click below to test Demo Mode.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-3xl shadow-2xl overflow-hidden border border-slate-200/80">
+        <div class="bg-navy-900 px-8 py-8 text-center relative overflow-hidden">
+          <div class="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-qatar-700 via-rose-500 to-qatar-700"></div>
+          <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-qatar-700 to-qatar-800 text-white font-extrabold text-2xl flex items-center justify-center mx-auto shadow-lg shadow-qatar-700/30 mb-4 tracking-tight">
+            GKBS
+          </div>
+          <h1 class="text-2xl font-bold text-white tracking-tight">GKBS Corporate Portal</h1>
+          <p class="text-slate-400 text-xs mt-1.5 uppercase tracking-widest font-medium">Doha, Qatar • Document &amp; Audit Cloud</p>
+        </div>
+
+        <form id="login-form" class="p-8 space-y-5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-2">Admin Email ID</label>
+            <div class="relative">
+              <i data-lucide="mail" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input type="email" id="login-email" required placeholder="admin@gkbsqatar.com"
+                class="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-qatar-700/20 focus:border-qatar-700 transition" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-2">Password</label>
+            <div class="relative">
+              <i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input type="password" id="login-password" required placeholder="••••••••••••"
+                class="w-full pl-10 pr-10 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-qatar-700/20 focus:border-qatar-700 transition" />
+              <button type="button" id="toggle-password" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+                <i data-lucide="eye" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+          <div id="login-error" class="hidden text-xs text-red-600 bg-red-50 border border-red-200 rounded-xl p-3 flex items-center gap-2">
+            <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
+            <span id="login-error-text">Invalid email or password.</span>
+          </div>
+
+          <button type="submit" id="login-submit-btn"
+            class="w-full py-3.5 px-4 bg-qatar-700 hover:bg-qatar-800 text-white font-semibold rounded-xl shadow-lg shadow-qatar-700/25 transition flex items-center justify-center gap-2 text-sm">
+            <span>Sign In to Cloud Vault</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+
+          <button type="button" id="demo-login-btn" class="hidden w-full py-2.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl transition text-xs">
+            Enter Demo Mode (Sample Qatar Companies)
+          </button>
+
+          <div class="pt-2 text-center">
+            <button type="button" onclick="openSetupModal()" class="text-xs text-slate-500 hover:text-qatar-700 font-medium inline-flex items-center gap-1 transition">
+              <i data-lucide="database" class="w-3.5 h-3.5"></i>
+              <span>Supabase SQL &amp; Storage Setup Guide</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN APPLICATION SHELL                                                -->
+  <!-- ===================================================================== -->
+  <div id="app-shell" class="hidden min-h-screen flex flex-col lg:flex-row">
+
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-40 hidden lg:hidden"></div>
+
+    <!-- SIDEBAR -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-72 bg-navy-900 text-slate-300 flex flex-col transition-transform duration-300 -translate-x-full lg:translate-x-0 border-r border-slate-800 shrink-0">
+      <!-- Brand Header -->
+      <div class="p-6 border-b border-slate-800/80 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-qatar-700 to-qatar-800 text-white font-extrabold text-lg flex items-center justify-center shadow-md shadow-qatar-700/30">
+            GKBS
+          </div>
+          <div>
+            <h2 class="text-white font-bold text-lg leading-none tracking-tight">GKBS Qatar</h2>
+            <p class="text-[11px] text-slate-400 mt-1 font-medium">Corporate Cloud Vault</p>
+          </div>
+        </div>
+        <button onclick="toggleSidebar(false)" class="lg:hidden p-2 text-slate-400 hover:text-white rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="flex-1 p-4 space-y-1.5 overflow-y-auto">
+        <p class="px-3 text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-2">Main Menu</p>
+
+        <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-item w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-medium transition bg-qatar-700 text-white shadow-sm">
+          <span class="flex items-center gap-3">
+            <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+            <span>Dashboard &amp; Alerts</span>
+          </span>
+          <span id="badge-nav-alerts" class="hidden px-2 py-0.5 text-[11px] font-bold rounded-full bg-amber-400 text-navy-950">0</span>
+        </button>
+
+        <button onclick="switchTab('companies')" id="nav-companies" class="nav-item w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white transition">
+          <span class="flex items-center gap-3">
+            <i data-lucide="building-2" class="w-4 h-4"></i>
+            <span>All Companies</span>
+          </span>
+          <span id="badge-nav-companies" class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-slate-800 text-slate-300">0</span>
+        </button>
+
+        <button onclick="switchTab('expiring')" id="nav-expiring" class="nav-item w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white transition">
+          <span class="flex items-center gap-3">
+            <i data-lucide="clock" class="w-4 h-4 text-amber-400"></i>
+            <span>Expiring (&le;30 Days)</span>
+          </span>
+          <span id="badge-nav-expiring" class="px-2 py-0.5 text-[11px] font-bold rounded-full bg-amber-500/20 text-amber-300">0</span>
+        </button>
+
+        <button onclick="switchTab('expired')" id="nav-expired" class="nav-item w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white transition">
+          <span class="flex items-center gap-3">
+            <i data-lucide="alert-octagon" class="w-4 h-4 text-red-400"></i>
+            <span>Expired Documents</span>
+          </span>
+          <span id="badge-nav-expired" class="px-2 py-0.5 text-[11px] font-bold rounded-full bg-red-500/20 text-red-300">0</span>
+        </button>
+
+        <button onclick="switchTab('audits')" id="nav-audits" class="nav-item w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white transition">
+          <span class="flex items-center gap-3">
+            <i data-lucide="clipboard-check" class="w-4 h-4 text-sky-400"></i>
+            <span>Audit Tracker</span>
+          </span>
+          <span id="badge-nav-audits" class="px-2 py-0.5 text-[11px] font-bold rounded-full bg-sky-500/20 text-sky-300">0</span>
+        </button>
+
+        <div class="pt-4 mt-4 border-t border-slate-800/80">
+          <p class="px-3 text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-2">System &amp; Cloud</p>
+          <button onclick="openSetupModal()" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:bg-slate-800/70 hover:text-white transition">
+            <i data-lucide="database" class="w-4 h-4 text-emerald-400"></i>
+            <span>Supabase &amp; Free Limits</span>
+          </button>
+        </div>
+      </nav>
+
+      <!-- Storage Meter & User Footer -->
+      <div class="p-4 border-t border-slate-800/80 bg-navy-950/50 space-y-3">
+        <div class="bg-slate-900/90 rounded-xl p-3 border border-slate-800">
+          <div class="flex items-center justify-between text-xs mb-1.5">
+            <span class="text-slate-400 font-medium">Free Tier Limit</span>
+            <span class="text-emerald-400 font-semibold">1 GB (1,024 MB)</span>
+          </div>
+          <div class="w-full bg-slate-800 rounded-full h-1.5 overflow-hidden">
+            <div id="storage-bar" class="bg-emerald-500 h-1.5 rounded-full transition-all duration-500" style="width: 4%"></div>
+          </div>
+          <p id="storage-caption" class="text-[11px] text-slate-500 mt-1.5">Max 500 KB/file • ~2,048 docs free</p>
+        </div>
+
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <div class="min-w-0">
+            <p id="user-email-display" class="text-xs font-semibold text-white truncate">admin@gkbs.qa</p>
+            <p id="connection-status-text" class="text-[11px] text-emerald-400 flex items-center gap-1">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block"></span> Connected
+            </p>
+          </div>
+          <button onclick="handleLogout()" title="Sign Out" class="p-2.5 rounded-xl bg-slate-800 hover:bg-red-600/20 hover:text-red-400 text-slate-400 transition">
+            <i data-lucide="log-out" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT AREA -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- TOP HEADER -->
+      <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200 px-4 sm:px-8 py-4 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <button onclick="toggleSidebar(true)" class="lg:hidden p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+          <div>
+            <h1 id="page-title" class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">Executive Dashboard</h1>
+            <p id="page-subtitle" class="text-xs text-slate-500 hidden sm:block">Real-time Qatar corporate expiry alerts, CR documents &amp; audit status</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2.5 sm:gap-3">
+          <button onclick="fetchCompanies(true)" title="Sync Cloud Data" class="p-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition">
+            <i data-lucide="refresh-cw" id="sync-icon" class="w-4 h-4"></i>
+          </button>
+          <button onclick="openCompanyModal()" class="px-4 py-2.5 rounded-xl bg-qatar-700 hover:bg-qatar-800 text-white text-sm font-semibold shadow-sm shadow-qatar-700/20 flex items-center gap-2 transition">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span>Add Company</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- DEMO MODE BANNER INSIDE APP -->
+      <div id="app-demo-banner" class="hidden bg-amber-50 border-b border-amber-200 px-4 sm:px-8 py-2.5 text-xs text-amber-900 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <i data-lucide="sparkles" class="w-4 h-4 text-amber-600 shrink-0"></i>
+          <span><strong>Demo Mode:</strong> Changes are stored locally in your browser. Add your Supabase keys in the HTML file for permanent multi-device cloud sync.</span>
+        </div>
+        <button onclick="openSetupModal()" class="font-semibold underline text-qatar-700 hover:text-qatar-800">View Setup Guide</button>
+      </div>
+
+      <!-- CONTENT VIEWS -->
+      <main class="flex-1 p-4 sm:p-8 max-w-7xl w-full mx-auto space-y-6">
+
+        <!-- =============================================================== -->
+        <!-- TAB 1: EXECUTIVE DASHBOARD                                      -->
+        <!-- =============================================================== -->
+        <section id="view-dashboard" class="space-y-6">
+          <!-- KPI Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <div onclick="switchTab('companies')" class="cursor-pointer bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs hover:shadow-md hover:border-slate-300 transition group">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Companies</span>
+                <div class="w-10 h-10 rounded-xl bg-navy-900/5 text-navy-900 flex items-center justify-center group-hover:bg-navy-900 group-hover:text-white transition">
+                  <i data-lucide="building-2" class="w-5 h-5"></i>
+                </div>
+              </div>
+              <p id="kpi-total-companies" class="text-3xl font-extrabold text-slate-900 mt-3">0</p>
+              <p class="text-xs text-slate-500 mt-1">Active Qatar corporate profiles</p>
+            </div>
+
+            <div onclick="switchTab('expiring')" class="cursor-pointer bg-white rounded-2xl p-5 border border-amber-200/90 shadow-xs hover:shadow-md hover:border-amber-400 transition group">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wider text-amber-700">Expiring &le; 30 Days</span>
+                <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center group-hover:bg-amber-500 group-hover:text-white transition">
+                  <i data-lucide="clock" class="w-5 h-5"></i>
+                </div>
+              </div>
+              <p id="kpi-expiring-soon" class="text-3xl font-extrabold text-amber-600 mt-3">0</p>
+              <p class="text-xs text-amber-700/80 mt-1">1-month advance renewal alerts</p>
+            </div>
+
+            <div onclick="switchTab('expired')" class="cursor-pointer bg-white rounded-2xl p-5 border border-red-200/90 shadow-xs hover:shadow-md hover:border-red-400 transition group">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wider text-red-700">Expired Documents</span>
+                <div class="w-10 h-10 rounded-xl bg-red-50 text-red-600 flex items-center justify-center group-hover:bg-red-600 group-hover:text-white transition">
+                  <i data-lucide="alert-octagon" class="w-5 h-5"></i>
+                </div>
+              </div>
+              <p id="kpi-expired-docs" class="text-3xl font-extrabold text-red-600 mt-3">0</p>
+              <p class="text-xs text-red-700/80 mt-1">Immediate renewal required</p>
+            </div>
+
+            <div onclick="switchTab('audits')" class="cursor-pointer bg-white rounded-2xl p-5 border border-sky-200/90 shadow-xs hover:shadow-md hover:border-sky-400 transition group">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wider text-sky-700">Pending Audits</span>
+                <div class="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center group-hover:bg-sky-600 group-hover:text-white transition">
+                  <i data-lucide="file-warning" class="w-5 h-5"></i>
+                </div>
+              </div>
+              <p id="kpi-pending-audits" class="text-3xl font-extrabold text-sky-600 mt-3">0</p>
+              <p class="text-xs text-sky-700/80 mt-1">Companies with pending yearly audit</p>
+            </div>
+          </div>
+
+          <!-- Split Expiry Alert Center (Expiring Soon vs Expired) -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Expiring Soon (Within 30 Days) -->
+            <div class="bg-white rounded-2xl border border-amber-200 shadow-xs overflow-hidden flex flex-col">
+              <div class="bg-gradient-to-r from-amber-50 to-orange-50 px-5 py-4 border-b border-amber-200/80 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-8 h-8 rounded-lg bg-amber-500 text-white flex items-center justify-center shadow-xs">
+                    <i data-lucide="bell-ring" class="w-4 h-4"></i>
+                  </span>
+                  <div>
+                    <h3 class="font-bold text-slate-900 text-sm">Expiring Soon (1-Month Alert)</h3>
+                    <p class="text-[11px] text-amber-800">Documents expiring within next 30 days</p>
+                  </div>
+                </div>
+                <button onclick="switchTab('expiring')" class="text-xs font-semibold text-amber-700 hover:text-amber-900">View All &rarr;</button>
+              </div>
+              <div id="dashboard-expiring-list" class="divide-y divide-slate-100 max-h-96 overflow-y-auto">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+
+            <!-- Expired Documents (Separate Red Section) -->
+            <div class="bg-white rounded-2xl border border-red-200 shadow-xs overflow-hidden flex flex-col">
+              <div class="bg-gradient-to-r from-red-50 to-rose-50 px-5 py-4 border-b border-red-200/80 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-8 h-8 rounded-lg bg-red-600 text-white flex items-center justify-center shadow-xs">
+                    <i data-lucide="shield-alert" class="w-4 h-4"></i>
+                  </span>
+                  <div>
+                    <h3 class="font-bold text-slate-900 text-sm">Expired Documents</h3>
+                    <p class="text-[11px] text-red-800">Past expiry date — urgent action needed</p>
+                  </div>
+                </div>
+                <button onclick="switchTab('expired')" class="text-xs font-semibold text-red-700 hover:text-red-900">View All &rarr;</button>
+              </div>
+              <div id="dashboard-expired-list" class="divide-y divide-slate-100 max-h-96 overflow-y-auto">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Recent Companies Quick Access -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 class="font-bold text-slate-900 text-base">Quick Company Vault Access</h3>
+                <p class="text-xs text-slate-500">Click any company to open documents, partners (QID/Passport), print files, or update audits</p>
+              </div>
+              <button onclick="switchTab('companies')" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+                Browse All 300+ Companies
+              </button>
+            </div>
+            <div id="dashboard-recent-companies" class="divide-y divide-slate-100">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- TAB 2: ALL COMPANIES (Search, Filter, Pagination for 300+ Co.)  -->
+        <!-- =============================================================== -->
+        <section id="view-companies" class="hidden space-y-5">
+          <!-- Search & Filter Bar -->
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs flex flex-col md:flex-row gap-3">
+            <div class="relative flex-1">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input type="text" id="company-search-input" oninput="handleSearchFilter()"
+                placeholder="Search by Company Name, CR No., Mobile, Partner Name, or QID/Passport..."
+                class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-qatar-700/20 focus:border-qatar-700" />
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+              <select id="company-status-filter" onchange="handleSearchFilter()"
+                class="px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-700 focus:outline-none focus:border-qatar-700">
+                <option value="all">All Companies</option>
+                <option value="expiring">Expiring &le; 30 Days</option>
+                <option value="expired">Has Expired Docs</option>
+                <option value="audit_pending">Audit Pending</option>
+                <option value="healthy">All Docs Valid</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Companies Grid / Table -->
+          <div id="companies-list-container" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+            <!-- Populated dynamically -->
+          </div>
+
+          <!-- Pagination Controls (Optimized for 300+ Companies) -->
+          <div id="pagination-controls" class="flex flex-wrap items-center justify-between gap-4 bg-white px-5 py-3.5 rounded-2xl border border-slate-200 text-xs text-slate-600">
+            <span id="pagination-info">Showing 0 of 0 companies</span>
+            <div class="flex items-center gap-2">
+              <button id="prev-page-btn" onclick="changePage(-1)" class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 disabled:opacity-40 font-semibold">Previous</button>
+              <span id="page-number-badge" class="px-3 py-1.5 rounded-lg bg-navy-900 text-white font-bold">Page 1</span>
+              <button id="next-page-btn" onclick="changePage(1)" class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 disabled:opacity-40 font-semibold">Next</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- TAB 3: EXPIRING SOON (<= 30 DAYS DEDICATED VIEW)                -->
+        <!-- =============================================================== -->
+        <section id="view-expiring" class="hidden space-y-4">
+          <div class="bg-amber-50 border border-amber-200 rounded-2xl p-5 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3.5">
+              <div class="w-12 h-12 rounded-2xl bg-amber-500 text-white flex items-center justify-center shrink-0 shadow-sm">
+                <i data-lucide="clock" class="w-6 h-6"></i>
+              </div>
+              <div>
+                <h2 class="text-base font-bold text-slate-900">1-Month Expiry Watchlist (Next 30 Days)</h2>
+                <p class="text-xs text-amber-900 mt-0.5">All CRs, Trade Licenses, Computer Cards, Tax Cards &amp; Partner QIDs/Passports expiring within 30 days.</p>
+              </div>
+            </div>
+          </div>
+
+          <div id="full-expiring-list" class="bg-white rounded-2xl border border-slate-200 divide-y divide-slate-100 overflow-hidden shadow-xs">
+            <!-- Populated dynamically -->
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- TAB 4: EXPIRED DOCUMENTS (DEDICATED RED VIEW)                   -->
+        <!-- =============================================================== -->
+        <section id="view-expired" class="hidden space-y-4">
+          <div class="bg-red-50 border border-red-200 rounded-2xl p-5 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3.5">
+              <div class="w-12 h-12 rounded-2xl bg-red-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+                <i data-lucide="alert-octagon" class="w-6 h-6"></i>
+              </div>
+              <div>
+                <h2 class="text-base font-bold text-slate-900">Expired Corporate &amp; Partner Documents</h2>
+                <p class="text-xs text-red-900 mt-0.5">Separated critical alert list for documents past their expiry date.</p>
+              </div>
+            </div>
+          </div>
+
+          <div id="full-expired-list" class="bg-white rounded-2xl border border-slate-200 divide-y divide-slate-100 overflow-hidden shadow-xs">
+            <!-- Populated dynamically -->
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- TAB 5: AUDIT TRACKER (YEARLY AUDIT REMARKS)                     -->
+        <!-- =============================================================== -->
+        <section id="view-audits" class="hidden space-y-4">
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Annual Financial Audit Compliance Tracker</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Track yearly audit completion status (e.g. 2025 Pending, 2024 Done, 2023 Done) across all companies.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <select id="audit-filter-select" onchange="renderAuditView()" class="px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700">
+                <option value="all">All Audit Records</option>
+                <option value="Pending">Pending Audits Only</option>
+                <option value="Done">Completed (Done) Only</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="full-audits-list" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Populated dynamically -->
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- COMPANY DETAIL / EDIT & DOCUMENT VAULT MODAL                          -->
+  <!-- ===================================================================== -->
+  <div id="company-modal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-xs z-50 hidden overflow-y-auto p-2 sm:p-6">
+    <div class="bg-white rounded-3xl max-w-5xl w-full mx-auto shadow-2xl border border-slate-200 overflow-hidden my-auto">
+      <!-- Modal Header -->
+      <div class="bg-navy-900 text-white px-6 py-5 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-qatar-700 flex items-center justify-center font-bold shrink-0">
+            <i data-lucide="folder-open" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0">
+            <h2 id="modal-company-title" class="text-lg font-bold truncate">Add New Company</h2>
+            <p class="text-xs text-slate-400">Upload PDF/JPG (Max 500 KB), set Expiry Dates &amp; manage Partner QIDs / Audits</p>
+          </div>
+        </div>
+        <button onclick="closeCompanyModal()" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-6 space-y-6 max-h-[82vh] overflow-y-auto">
+        <input type="hidden" id="edit-company-id" />
+
+        <!-- SECTION 1: BASIC COMPANY & CONTACT DETAILS -->
+        <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200/80 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-navy-900 flex items-center gap-2">
+              <i data-lucide="building" class="w-4 h-4 text-qatar-700"></i>
+              <span>1. Company &amp; Contact Information</span>
+            </h3>
+            <span class="text-[11px] text-slate-500">* Required fields</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Company Name *</label>
+              <input type="text" id="field-company-name" placeholder="e.g., Al Rayyan Trading & Contracting W.L.L"
+                class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-qatar-700" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">CR Number *</label>
+              <input type="text" id="field-cr-no" placeholder="e.g., 145892"
+                class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-qatar-700" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Mobile Number (Qatar)</label>
+              <input type="tel" id="field-mobile" placeholder="+974 5512 3456"
+                class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-qatar-700" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">WhatsApp Number</label>
+              <input type="tel" id="field-whatsapp" placeholder="+974 5512 3456"
+                class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-qatar-700" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Company Email</label>
+              <input type="email" id="field-email" placeholder="info@company.qa"
+                class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-qatar-700" />
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION 2: CORPORATE & PARTNER DOCUMENTS VAULT -->
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="text-xs font-bold uppercase tracking-wider text-navy-900 flex items-center gap-2">
+                <i data-lucide="file-stack" class="w-4 h-4 text-qatar-700"></i>
+                <span>2. Corporate Documents &amp; Partners (PDF / JPG • Max 500 KB)</span>
+              </h3>
+              <p class="text-xs text-slate-500 mt-0.5">Add unlimited Partner tabs (6, 7, 10+ partners) with QID or Passport selection.</p>
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="addDocumentRow('partner')"
+                class="px-3.5 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-semibold flex items-center gap-1.5 shadow-xs transition">
+                <i data-lucide="user-plus" class="w-3.5 h-3.5 text-amber-400"></i>
+                <span>+ Add Partner (QID / Passport)</span>
+              </button>
+              <button type="button" onclick="addDocumentRow('other')"
+                class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold flex items-center gap-1.5 transition">
+                <i data-lucide="file-plus" class="w-3.5 h-3.5 text-qatar-700"></i>
+                <span>+ Add Custom Document</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Dynamic Document Cards Container -->
+          <div id="modal-documents-list" class="space-y-3">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- SECTION 3: YEARLY AUDIT REMARKS -->
+        <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200/80 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-xs font-bold uppercase tracking-wider text-navy-900 flex items-center gap-2">
+                <i data-lucide="clipboard-check" class="w-4 h-4 text-qatar-700"></i>
+                <span>3. Annual Audit Status &amp; Remarks</span>
+              </h3>
+              <p class="text-xs text-slate-500 mt-0.5">Record audit status per financial year (e.g., 2025 - Pending, 2024 - Done, 2023 - Done)</p>
+            </div>
+            <button type="button" onclick="addAuditRow()"
+              class="px-3 py-1.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-800 text-xs font-semibold flex items-center gap-1.5 transition">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              <span>+ Add Audit Year</span>
+            </button>
+          </div>
+
+          <div id="modal-audits-list" class="space-y-2.5">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="bg-slate-50 px-6 py-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+        <button type="button" id="delete-company-btn" onclick="confirmDeleteCurrentCompany()" class="hidden px-4 py-2.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 text-xs font-semibold flex items-center gap-1.5 transition">
+          <i data-lucide="trash-2" class="w-4 h-4"></i>
+          <span>Delete Company</span>
+        </button>
+        <div class="flex items-center gap-3 ml-auto">
+          <button type="button" onclick="closeCompanyModal()" class="px-5 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-sm font-semibold transition">
+            Cancel
+          </button>
+          <button type="button" id="save-company-btn" onclick="saveCompany()" class="px-6 py-2.5 rounded-xl bg-qatar-700 hover:bg-qatar-800 text-white text-sm font-semibold shadow-md shadow-qatar-700/20 flex items-center gap-2 transition">
+            <i data-lucide="cloud-upload" class="w-4 h-4"></i>
+            <span>Save to GKBS Cloud</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- DOCUMENT PREVIEW & DIRECT PRINT MODAL                                 -->
+  <!-- ===================================================================== -->
+  <div id="preview-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-xs z-[70] hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-4xl w-full h-[88vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="bg-navy-900 text-white px-6 py-4 flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <h3 id="preview-doc-title" class="font-bold text-base truncate">Document Preview</h3>
+          <p id="preview-doc-subtitle" class="text-xs text-slate-400 truncate">GKBS Cloud Viewer</p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <a id="preview-download-btn" href="#" download target="_blank"
+            class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold flex items-center gap-1.5 transition">
+            <i data-lucide="download" class="w-4 h-4"></i>
+            <span class="hidden sm:inline">Download</span>
+          </a>
+          <button type="button" onclick="printCurrentPreview()"
+            class="px-3.5 py-2 rounded-xl bg-qatar-700 hover:bg-qatar-800 text-white text-xs font-semibold flex items-center gap-1.5 transition">
+            <i data-lucide="printer" class="w-4 h-4"></i>
+            <span>Print</span>
+          </button>
+          <button type="button" onclick="closePreviewModal()" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+
+      <div id="preview-body" class="flex-1 bg-slate-100 flex items-center justify-center overflow-auto p-4">
+        <!-- Injected PDF iframe or JPG img -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- SUPABASE SETUP & FREE TIER GUIDE MODAL                                -->
+  <!-- ===================================================================== -->
+  <div id="setup-modal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-xs z-[80] hidden overflow-y-auto p-4">
+    <div class="bg-white rounded-3xl max-w-3xl w-full mx-auto shadow-2xl border border-slate-200 overflow-hidden my-6">
+      <div class="bg-navy-900 text-white px-6 py-5 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
+            <i data-lucide="database" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h2 class="text-lg font-bold">Supabase Permanent Cloud &amp; Free Tier Guide</h2>
+            <p class="text-xs text-slate-400">One-time setup for GitHub Pages + Supabase</p>
+          </div>
+        </div>
+        <button onclick="closeSetupModal()" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-5 max-h-[80vh] overflow-y-auto text-sm text-slate-700">
+        <!-- Free Tier Info Card -->
+        <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 space-y-2">
+          <h3 class="font-bold text-emerald-900 flex items-center gap-2">
+            <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600"></i>
+            <span>Supabase Free Tier Capacity (For Your 300 Companies)</span>
+          </h3>
+          <ul class="text-xs text-emerald-900 space-y-1.5 list-disc pl-5">
+            <li><strong>File Storage: 1 GB (1,024 MB) Free</strong> — With our strict <strong>500 KB</strong> file limit, you can upload <strong>~2,048+ PDF/JPG documents</strong> completely free!</li>
+            <li><strong>Database Storage: 500 MB Free</strong> — Data for 300+ companies, CRs, partner QIDs, expiry dates, and audit remarks takes less than <strong>2 MB</strong>.</li>
+            <li><strong>Monthly Bandwidth: 5 GB Free</strong> — Plenty for viewing, downloading, and printing documents from anywhere.</li>
+          </ul>
+        </div>
+
+        <!-- Step 1 -->
+        <div class="space-y-2">
+          <h4 class="font-bold text-slate-900">Step 1: Run This SQL in Supabase SQL Editor</h4>
+          <p class="text-xs text-slate-500">Go to your Supabase Project &rarr; <strong>SQL Editor</strong> &rarr; New Query &rarr; Paste and click <strong>Run</strong>:</p>
+          <div class="relative">
+            <button onclick="copySqlScript()" class="absolute top-2.5 right-2.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold flex items-center gap-1.5">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+              <span>Copy SQL</span>
+            </button>
+            <pre id="supabase-sql-code" class="bg-slate-950 text-emerald-300 p-4 rounded-2xl text-xs overflow-x-auto leading-relaxed font-mono">-- 1. Create Companies Table
+create table if not exists public.companies (
+  id uuid default gen_random_uuid() primary key,
+  company_name text not null,
+  cr_no text not null,
+  mobile text,
+  whatsapp text,
+  email text,
+  documents jsonb default '[]'::jsonb,
+  audits jsonb default '[]'::jsonb,
+  created_at timestamptz default now()
+);
+
+-- 2. Enable Row Level Security (Single Admin Access Only)
+alter table public.companies enable row level security;
+
+create policy "Authenticated admin full access"
+on public.companies for all
+to authenticated
+using (true)
+with check (true);
+
+-- 3. Create Storage Bucket 'gkbs-docs' (Public URLs with Auth Upload/Delete)
+insert into storage.buckets (id, name, public)
+values ('gkbs-docs', 'gkbs-docs', true)
+on conflict (id) do nothing;
+
+create policy "Authenticated users can upload/update/delete docs"
+on storage.objects for all
+to authenticated
+using (bucket_id = 'gkbs-docs')
+with check (bucket_id = 'gkbs-docs');</pre>
+          </div>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="space-y-1.5">
+          <h4 class="font-bold text-slate-900">Step 2: Create Your Single Admin User</h4>
+          <p class="text-xs text-slate-600">In Supabase Dashboard &rarr; <strong>Authentication &rarr; Users</strong> &rarr; Click <strong>Add User &rarr; Create New User</strong> with your email &amp; password (disable public signups in Authentication &rarr; Providers &rarr; Email).</p>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="space-y-1.5">
+          <h4 class="font-bold text-slate-900">Step 3: Paste Keys in <code class="bg-slate-100 px-1.5 py-0.5 rounded">index.html</code> &amp; Host on GitHub Pages</h4>
+          <p class="text-xs text-slate-600">Open <code class="bg-slate-100 px-1.5 py-0.5 rounded">index.html</code>, paste your <strong>Project URL</strong> and <strong>anon public key</strong> at the top of the script, upload to GitHub, and enable <strong>Settings &rarr; Pages</strong>. It will stay permanently connected on every device!</p>
+        </div>
+      </div>
+
+      <div class="bg-slate-50 px-6 py-4 border-t border-slate-200 flex justify-end">
+        <button onclick="closeSetupModal()" class="px-5 py-2.5 rounded-xl bg-navy-900 text-white text-xs font-semibold">Close Guide</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION JAVASCRIPT                                                -->
+  <!-- ===================================================================== -->
+  <script>
+    /**
+     * =========================================================================
+     * PERMANENT SUPABASE CONFIGURATION
+     * Paste your Supabase Project URL and Anon Key below once before uploading
+     * to GitHub Pages. It will work permanently across all devices.
+     * =========================================================================
+     */
+    const SUPABASE_URL = 'YOUR_SUPABASE_URL';
+    const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
+    const STORAGE_BUCKET = 'gkbs-docs';
+    const MAX_FILE_SIZE_BYTES = 500 * 1024; // Strict 500 KB limit
+
+    // Detect whether user has configured real Supabase keys or is in Demo Mode
+    const isDemoMode = (
+      !SUPABASE_URL ||
+      SUPABASE_URL === 'YOUR_SUPABASE_URL' ||
+      !SUPABASE_ANON_KEY ||
+      SUPABASE_ANON_KEY === 'YOUR_SUPABASE_ANON_KEY'
+    );
+
+    let supabaseClient = null;
+    if (!isDemoMode && window.supabase) {
+      supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+        auth: {
+          persistSession: true,
+          autoRefreshToken: true
+        }
+      });
+    }
+
+    // Application State
+    let allCompanies = [];
+    let filteredCompanies = [];
+    let currentPage = 1;
+    const ITEMS_PER_PAGE = 18;
+    let currentUser = null;
+    let modalDocuments = [];
+    let modalAudits = [];
+    let currentPreviewUrl = '';
+    let currentPreviewType = '';
+
+    // Standard Qatar corporate document presets
+    const DEFAULT_DOC_TEMPLATES = [
+      { category: 'cr', label: 'CR (Commercial Registration)', doc_type: 'CR', number: '', expiry_date: '', file_url: '', file_name: '', file_path: '' },
+      { category: 'trade_license', label: 'Trade License', doc_type: 'Trade License', number: '', expiry_date: '', file_url: '', file_name: '', file_path: '' },
+      { category: 'computer_card', label: 'Computer Card (Establishment)', doc_type: 'Computer Card', number: '', expiry_date: '', file_url: '', file_name: '', file_path: '' },
+      { category: 'tax_card', label: 'Tax Card', doc_type: 'Tax Card', number: '', expiry_date: '', file_url: '', file_name: '', file_path: '' },
+      { category: 'partner', label: 'Partner 1', doc_type: 'QID', number: '', expiry_date: '', file_url: '', file_name: '', file_path: '' },
+      { category: 'other', label: 'Other Document', doc_type: 'Other', number: '', expiry_date: '', file_url: '', file_name: '', file_path: '' }
+    ];
+
+    /**
+     * =========================================================================
+     * INITIALIZATION & AUTHENTICATION
+     * =========================================================================
+     */
+    window.onload = async function () {
+      lucide.createIcons();
+
+      // Password visibility toggle
+      document.getElementById('toggle-password').addEventListener('click', () => {
+        const pwdInput = document.getElementById('login-password');
+        pwdInput.type = pwdInput.type === 'password' ? 'text' : 'password';
+      });
+
+      // Login Form Submit
+      document.getElementById('login-form').addEventListener('submit', handleLogin);
+
+      if (isDemoMode) {
+        document.getElementById('login-demo-banner').classList.remove('hidden');
+        document.getElementById('demo-login-btn').classList.remove('hidden');
+        document.getElementById('demo-login-btn').addEventListener('click', enterDemoMode);
+
+        // Check if already logged into demo session
+        if (localStorage.getItem('gkbs_demo_logged_in') === 'true') {
+          enterDemoMode();
+        }
+      } else {
+        // Check existing Supabase session
+        try {
+          const { data: { session } } = await supabaseClient.auth.getSession();
+          if (session && session.user) {
+            onAuthenticated(session.user);
+          }
+        } catch (err) {
+          console.error('Session check error:', err);
+        }
+      }
+    };
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('login-email').value.trim();
+      const password = document.getElementById('login-password').value;
+      const errorBox = document.getElementById('login-error');
+      const errorText = document.getElementById('login-error-text');
+      const submitBtn = document.getElementById('login-submit-btn');
+
+      errorBox.classList.add('hidden');
+
+      if (isDemoMode) {
+        localStorage.setItem('gkbs_demo_logged_in', 'true');
+        enterDemoMode(email || 'admin@gkbsqatar.com');
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<span>Authenticating...</span>';
+
+      try {
+        const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+        onAuthenticated(data.user);
+      } catch (err) {
+        errorText.textContent = err.message || 'Invalid login credentials.';
+        errorBox.classList.remove('hidden');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '<span>Sign In to Cloud Vault</span><i data-lucide="arrow-right" class="w-4 h-4"></i>';
+        lucide.createIcons();
+      }
+    }
+
+    function enterDemoMode(email = 'admin@gkbsqatar.com') {
+      localStorage.setItem('gkbs_demo_logged_in', 'true');
+      currentUser = { email: typeof email === 'string' ? email : 'admin@gkbsqatar.com' };
+      document.getElementById('login-screen').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('hidden');
+      document.getElementById('app-demo-banner').classList.remove('hidden');
+      document.getElementById('user-email-display').textContent = currentUser.email;
+      document.getElementById('connection-status-text').innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-400 inline-block"></span> Demo Mode';
+      document.getElementById('connection-status-text').className = 'text-[11px] text-amber-400 flex items-center gap-1';
+
+      seedDemoDataIfEmpty();
+      fetchCompanies();
+    }
+
+    function onAuthenticated(user) {
+      currentUser = user;
+      document.getElementById('login-screen').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('hidden');
+      document.getElementById('user-email-display').textContent = user.email;
+      fetchCompanies();
+    }
+
+    async function handleLogout() {
+      if (isDemoMode) {
+        localStorage.removeItem('gkbs_demo_logged_in');
+      } else if (supabaseClient) {
+        await supabaseClient.auth.signOut();
+      }
+      location.reload();
+    }
+
+    /**
+     * =========================================================================
+     * DEMO SEED DATA (Realistic Qatar Companies for Immediate Testing)
+     * =========================================================================
+     */
+    function seedDemoDataIfEmpty() {
+      if (localStorage.getItem('gkbs_demo_companies')) return;
+
+      const addDays = (days) => {
+        const d = new Date();
+        d.setDate(d.getDate() + days);
+        return d.toISOString().split('T')[0];
+      };
+
+      const sample = [
+        {
+          id: 'demo-1',
+          company_name: 'Al Doha Gulf Contracting & Trading W.L.L',
+          cr_no: '148290',
+          mobile: '+974 5541 8820',
+          whatsapp: '+974 5541 8820',
+          email: 'ops@aldohagulf.qa',
+          documents: [
+            { id: 'd1', category: 'cr', label: 'CR (Commercial Registration)', doc_type: 'CR', number: '148290', expiry_date: addDays(14), file_url: '', file_name: 'CR_148290.pdf', file_path: '' },
+            { id: 'd2', category: 'trade_license', label: 'Trade License', doc_type: 'Trade License', number: 'TL-88412', expiry_date: addDays(180), file_url: '', file_name: '', file_path: '' },
+            { id: 'd3', category: 'computer_card', label: 'Computer Card (Establishment)', doc_type: 'Computer Card', number: 'CC-290144', expiry_date: addDays(-6), file_url: '', file_name: '', file_path: '' },
+            { id: 'd4', category: 'tax_card', label: 'Tax Card', doc_type: 'Tax Card', number: '50019283', expiry_date: addDays(290), file_url: '', file_name: '', file_path: '' },
+            { id: 'd5', category: 'partner', label: 'Sheikh Hamad Al-Thani', doc_type: 'QID', number: '28463401928', expiry_date: addDays(22), file_url: '', file_name: '', file_path: '' },
+            { id: 'd6', category: 'partner', label: 'Rajesh Kumar Sharma', doc_type: 'Passport', number: 'Z4928174', expiry_date: addDays(410), file_url: '', file_name: '', file_path: '' }
+          ],
+          audits: [
+            { year: '2025', status: 'Pending', remark: 'Bank statements requested from client' },
+            { year: '2024', status: 'Done', remark: 'Filed & submitted to Dhareeba' },
+            { year: '2023', status: 'Done', remark: 'Completed without observations' }
+          ]
+        },
+        {
+          id: 'demo-2',
+          company_name: 'Lusail Pearl Logistics & Transport Co.',
+          cr_no: '179304',
+          mobile: '+974 6612 9043',
+          whatsapp: '+974 6612 9043',
+          email: 'admin@lusailpearl.qa',
+          documents: [
+            { id: 'd21', category: 'cr', label: 'CR (Commercial Registration)', doc_type: 'CR', number: '179304', expiry_date: addDays(120), file_url: '', file_name: '', file_path: '' },
+            { id: 'd22', category: 'trade_license', label: 'Trade License', doc_type: 'Trade License', number: 'TL-99301', expiry_date: addDays(7), file_url: '', file_name: '', file_path: '' },
+            { id: 'd23', category: 'computer_card', label: 'Computer Card (Establishment)', doc_type: 'Computer Card', number: 'CC-774821', expiry_date: addDays(95), file_url: '', file_name: '', file_path: '' },
+            { id: 'd24', category: 'tax_card', label: 'Tax Card', doc_type: 'Tax Card', number: '50088412', expiry_date: addDays(-18), file_url: '', file_name: '', file_path: '' },
+            { id: 'd25', category: 'partner', label: 'Mohammed Khalid Al-Marri', doc_type: 'QID', number: '29063411209', expiry_date: addDays(310), file_url: '', file_name: '', file_path: '' }
+          ],
+          audits: [
+            { year: '2025', status: 'Done', remark: 'Signed audit report delivered' },
+            { year: '2024', status: 'Done', remark: 'Completed' }
+          ]
+        }
+      ];
+      localStorage.setItem('gkbs_demo_companies', JSON.stringify(sample));
+    }
+
+    /**
+     * =========================================================================
+     * DATA FETCHING & EXPIRY ENGINE (30-DAY RULE)
+     * =========================================================================
+     */
+    async function fetchCompanies(showToastFeedback = false) {
+      const syncIcon = document.getElementById('sync-icon');
+      if (syncIcon) syncIcon.classList.add('animate-spin');
+
+      try {
+        if (isDemoMode) {
+          allCompanies = JSON.parse(localStorage.getItem('gkbs_demo_companies') || '[]');
+        } else {
+          const { data, error } = await supabaseClient
+            .from('companies')
+            .select('*')
+            .order('created_at', { ascending: false });
+          if (error) throw error;
+          allCompanies = data || [];
+        }
+
+        updateAllViews();
+        if (showToastFeedback) showToast('Synced with GKBS Cloud Vault', 'success');
+      } catch (err) {
+        console.error('Fetch error:', err);
+        showToast('Failed to load companies: ' + err.message, 'error');
+      } finally {
+        if (syncIcon) syncIcon.classList.remove('animate-spin');
+      }
+    }
+
+    /**
+     * Calculates days remaining between today (midnight local) and expiryDateStr (YYYY-MM-DD)
+     */
+    function getExpiryStatus(expiryDateStr) {
+      if (!expiryDateStr) return { status: 'none', days: null, label: 'No Expiry Set' };
+
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const exp = new Date(expiryDateStr + 'T00:00:00');
+      const diffMs = exp - today;
+      const days = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
+
+      if (days < 0) {
+        const absDays = Math.abs(days);
+        return {
+          status: 'expired',
+          days,
+          label: absDays === 1 ? 'Expired yesterday' : `Expired ${absDays} days ago`
+        };
+      }
+      if (days <= 30) {
+        return {
+          status: 'expiring',
+          days,
+          label: days === 0 ? 'Expires TODAY!' : (days === 1 ? 'Expires in 1 day' : `Expires in ${days} days`)
+        };
+      }
+      return {
+        status: 'valid',
+        days,
+        label: `Valid (${days} days left)`
+      };
+    }
+
+    function analyzePortfolio() {
+      const expiringDocs = [];
+      const expiredDocs = [];
+      const pendingAuditCompanies = [];
+      let totalUploadedFiles = 0;
+
+      allCompanies.forEach(company => {
+        const docs = Array.isArray(company.documents) ? company.documents : [];
+        const audits = Array.isArray(company.audits) ? company.audits : [];
+
+        docs.forEach(doc => {
+          if (doc.file_url || doc.file_name) totalUploadedFiles++;
+          const info = getExpiryStatus(doc.expiry_date);
+          if (info.status === 'expiring') {
+            expiringDocs.push({ company, doc, info });
+          } else if (info.status === 'expired') {
+            expiredDocs.push({ company, doc, info });
+          }
+        });
+
+        const hasPendingAudit = audits.some(a => (a.status || '').toLowerCase() === 'pending');
+        if (hasPendingAudit) {
+          pendingAuditCompanies.push(company);
+        }
+      });
+
+      // Sort expiring soon by fewest days remaining first
+      expiringDocs.sort((a, b) => a.info.days - b.info.days);
+      // Sort expired by most recently expired or oldest first
+      expiredDocs.sort((a, b) => a.info.days - b.info.days);
+
+      return { expiringDocs, expiredDocs, pendingAuditCompanies, totalUploadedFiles };
+    }
+
+    function updateAllViews() {
+      const { expiringDocs, expiredDocs, pendingAuditCompanies, totalUploadedFiles } = analyzePortfolio();
+
+      // Update KPIs & Sidebar Badges
+      document.getElementById('kpi-total-companies').textContent = allCompanies.length;
+      document.getElementById('kpi-expiring-soon').textContent = expiringDocs.length;
+      document.getElementById('kpi-expired-docs').textContent = expiredDocs.length;
+      document.getElementById('kpi-pending-audits').textContent = pendingAuditCompanies.length;
+
+      document.getElementById('badge-nav-companies').textContent = allCompanies.length;
+      document.getElementById('badge-nav-expiring').textContent = expiringDocs.length;
+      document.getElementById('badge-nav-expired').textContent = expiredDocs.length;
+      document.getElementById('badge-nav-audits').textContent = pendingAuditCompanies.length;
+
+      const totalAlerts = expiringDocs.length + expiredDocs.length;
+      const alertBadge = document.getElementById('badge-nav-alerts');
+      if (totalAlerts > 0) {
+        alertBadge.textContent = totalAlerts;
+        alertBadge.classList.remove('hidden');
+      } else {
+        alertBadge.classList.add('hidden');
+      }
+
+      // Estimate storage meter (assuming avg ~300 KB per uploaded file out of 1024 MB)
+      const estUsedMB = ((totalUploadedFiles * 300) / 1024).toFixed(1);
+      const pct = Math.min(100, Math.max(3, Math.round((estUsedMB / 1024) * 100)));
+      document.getElementById('storage-bar').style.width = `${pct}%`;
+      document.getElementById('storage-caption').textContent = `${totalUploadedFiles} files (~${estUsedMB} MB / 1,024 MB Free)`;
+
+      // Render Dashboard Lists
+      renderAlertList('dashboard-expiring-list', expiringDocs.slice(0, 8), 'expiring');
+      renderAlertList('dashboard-expired-list', expiredDocs.slice(0, 8), 'expired');
+      renderDashboardRecentCompanies();
+
+      // Render Full Dedicated Tabs
+      renderAlertList('full-expiring-list', expiringDocs, 'expiring');
+      renderAlertList('full-expired-list', expiredDocs, 'expired');
+      renderAuditView();
+      handleSearchFilter();
+
+      lucide.createIcons();
+    }
+
+    function renderAlertList(containerId, items, type) {
+      const container = document.getElementById(containerId);
+      if (!items.length) {
+        container.innerHTML = `
+          <div class="p-8 text-center text-slate-400">
+            <i data-lucide="check-circle" class="w-8 h-8 mx-auto mb-2 text-emerald-400"></i>
+            <p class="text-xs font-medium text-slate-500">${type === 'expiring' ? 'No documents expiring within the next 30 days.' : 'Zero expired documents!'}</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = items.map(({ company, doc, info }) => {
+        const isExpired = type === 'expired';
+        const badgeClass = isExpired
+          ? 'bg-red-100 text-red-700 border-red-200'
+          : 'bg-amber-100 text-amber-800 border-amber-200';
+        const cleanWa = (company.whatsapp || company.mobile || '').replace(/[^0-9]/g, '');
+        const waMsg = encodeURIComponent(`Hello ${company.company_name}, reminder from GKBS Qatar: Your ${doc.label} (${doc.doc_type}${doc.number ? ' #' + doc.number : ''}) ${isExpired ? 'expired on' : 'is expiring on'} ${doc.expiry_date}. Please share renewal details.`);
+
+        return `
+          <div class="p-4 hover:bg-slate-50/90 transition flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="min-w-0 space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-bold text-sm text-slate-900 truncate">${escapeHtml(company.company_name)}</span>
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">CR: ${escapeHtml(company.cr_no)}</span>
+              </div>
+              <p class="text-xs text-slate-600">
+                <span class="font-semibold text-navy-900">${escapeHtml(doc.label)}</span>
+                <span class="text-slate-400">•</span>
+                <span>${escapeHtml(doc.doc_type)} ${doc.number ? '(' + escapeHtml(doc.number) + ')' : ''}</span>
+                <span class="text-slate-400">•</span>
+                <span class="font-medium">Expiry: ${doc.expiry_date}</span>
+              </p>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="px-2.5 py-1 rounded-lg border text-[11px] font-bold ${badgeClass}">
+                ${info.label}
+              </span>
+              ${cleanWa ? `
+                <a href="https://wa.me/${cleanWa}?text=${waMsg}" target="_blank" title="Send WhatsApp Reminder"
+                  class="p-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-600 transition">
+                  <i data-lucide="message-circle" class="w-4 h-4"></i>
+                </a>
+              ` : ''}
+              <button onclick="openCompanyModal('${company.id}')" class="px-3 py-1.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-semibold transition">
+                Open
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderDashboardRecentCompanies() {
+      const container = document.getElementById('dashboard-recent-companies');
+      const slice = allCompanies.slice(0, 6);
+      if (!slice.length) {
+        container.innerHTML = `<div class="p-8 text-center text-sm text-slate-500">No companies added yet. Click <strong>+ Add Company</strong> to start.</div>`;
+        return;
+      }
+
+      container.innerHTML = slice.map(c => {
+        const docs = c.documents || [];
+        const expiredCount = docs.filter(d => getExpiryStatus(d.expiry_date).status === 'expired').length;
+        const expiringCount = docs.filter(d => getExpiryStatus(d.expiry_date).status === 'expiring').length;
+        const latestAudit = (c.audits && c.audits[0]) ? c.audits[0] : null;
+
+        return `
+          <div onclick="openCompanyModal('${c.id}')" class="cursor-pointer px-6 py-4 hover:bg-slate-50 transition flex flex-wrap items-center justify-between gap-4">
+            <div class="min-w-0">
+              <p class="font-bold text-sm text-slate-900 truncate">${escapeHtml(c.company_name)}</p>
+              <p class="text-xs text-slate-500 mt-0.5">CR: <strong class="text-slate-700">${escapeHtml(c.cr_no)}</strong> • ${docs.length} Docs/Partners • ${escapeHtml(c.mobile || 'No Mobile')}</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              ${expiredCount ? `<span class="px-2.5 py-1 rounded-lg bg-red-100 text-red-700 text-[11px] font-bold">${expiredCount} Expired</span>` : ''}
+              ${expiringCount ? `<span class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 text-[11px] font-bold">${expiringCount} Expiring &le;30d</span>` : ''}
+              ${latestAudit ? `
+                <span class="px-2.5 py-1 rounded-lg text-[11px] font-semibold ${latestAudit.status === 'Done' ? 'bg-emerald-50 text-emerald-700' : 'bg-sky-50 text-sky-700'}">
+                  Audit ${escapeHtml(latestAudit.year)}: ${escapeHtml(latestAudit.status)}
+                </span>
+              ` : ''}
+              <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /**
+     * =========================================================================
+     * COMPANIES DIRECTORY (SEARCH, FILTER & PAGINATION FOR 300+ COMPANIES)
+     * =========================================================================
+     */
+    function handleSearchFilter() {
+      const q = (document.getElementById('company-search-input')?.value || '').toLowerCase().trim();
+      const statusFilter = document.getElementById('company-status-filter')?.value || 'all';
+
+      filteredCompanies = allCompanies.filter(c => {
+        const docs = c.documents || [];
+        const audits = c.audits || [];
+
+        const matchesQuery = !q ||
+          (c.company_name || '').toLowerCase().includes(q) ||
+          (c.cr_no || '').toLowerCase().includes(q) ||
+          (c.mobile || '').toLowerCase().includes(q) ||
+          (c.email || '').toLowerCase().includes(q) ||
+          docs.some(d => (d.label || '').toLowerCase().includes(q) || (d.number || '').toLowerCase().includes(q));
+
+        if (!matchesQuery) return false;
+
+        const hasExpired = docs.some(d => getExpiryStatus(d.expiry_date).status === 'expired');
+        const hasExpiring = docs.some(d => getExpiryStatus(d.expiry_date).status === 'expiring');
+        const hasAuditPending = audits.some(a => (a.status || '').toLowerCase() === 'pending');
+
+        if (statusFilter === 'expired') return hasExpired;
+        if (statusFilter === 'expiring') return hasExpiring;
+        if (statusFilter === 'audit_pending') return hasAuditPending;
+        if (statusFilter === 'healthy') return !hasExpired && !hasExpiring;
+        return true;
+      });
+
+      currentPage = 1;
+      renderCompaniesPage();
+    }
+
+    function changePage(delta) {
+      const maxPage = Math.max(1, Math.ceil(filteredCompanies.length / ITEMS_PER_PAGE));
+      currentPage = Math.min(maxPage, Math.max(1, currentPage + delta));
+      renderCompaniesPage();
+    }
+
+    function renderCompaniesPage() {
+      const container = document.getElementById('companies-list-container');
+      const total = filteredCompanies.length;
+      const maxPage = Math.max(1, Math.ceil(total / ITEMS_PER_PAGE));
+      const start = (currentPage - 1) * ITEMS_PER_PAGE;
+      const pageItems = filteredCompanies.slice(start, start + ITEMS_PER_PAGE);
+
+      document.getElementById('pagination-info').textContent = total === 0
+        ? 'Showing 0 companies'
+        : `Showing ${start + 1}–${Math.min(start + ITEMS_PER_PAGE, total)} of ${total} companies`;
+      document.getElementById('page-number-badge').textContent = `Page ${currentPage} of ${maxPage}`;
+      document.getElementById('prev-page-btn').disabled = currentPage <= 1;
+      document.getElementById('next-page-btn').disabled = currentPage >= maxPage;
+
+      if (!pageItems.length) {
+        container.innerHTML = `
+          <div class="col-span-full bg-white rounded-2xl p-12 text-center border border-slate-200">
+            <i data-lucide="folder-search" class="w-10 h-10 text-slate-300 mx-auto mb-3"></i>
+            <h3 class="font-bold text-slate-800">No Matching Companies Found</h3>
+            <p class="text-xs text-slate-500 mt-1">Try clearing your search filter or add a new company.</p>
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      container.innerHTML = pageItems.map(c => {
+        const docs = c.documents || [];
+        const audits = c.audits || [];
+        const expiredCount = docs.filter(d => getExpiryStatus(d.expiry_date).status === 'expired').length;
+        const expiringCount = docs.filter(d => getExpiryStatus(d.expiry_date).status === 'expiring').length;
+        const uploadedCount = docs.filter(d => d.file_url || d.file_name).length;
+        const partnerCount = docs.filter(d => d.category === 'partner').length;
+        const cleanWa = (c.whatsapp || c.mobile || '').replace(/[^0-9]/g, '');
+
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 hover:border-qatar-700/50 shadow-xs hover:shadow-md transition flex flex-col justify-between overflow-hidden">
+            <div class="p-5 space-y-3">
+              <div class="flex items-start justify-between gap-2">
+                <span class="px-2.5 py-1 rounded-lg bg-navy-900 text-white text-[11px] font-bold tracking-wide">
+                  CR: ${escapeHtml(c.cr_no)}
+                </span>
+                <div class="flex items-center gap-1">
+                  ${expiredCount ? `<span class="px-2 py-0.5 rounded-md bg-red-100 text-red-700 text-[11px] font-bold">${expiredCount} Exp</span>` : ''}
+                  ${expiringCount ? `<span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[11px] font-bold">${expiringCount} Soon</span>` : ''}
+                  ${!expiredCount && !expiringCount ? `<span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 text-[11px] font-semibold">Valid</span>` : ''}
+                </div>
+              </div>
+
+              <div>
+                <h3 onclick="openCompanyModal('${c.id}')" class="cursor-pointer font-bold text-slate-900 text-base leading-snug hover:text-qatar-700 transition line-clamp-2">
+                  ${escapeHtml(c.company_name)}
+                </h3>
+                <div class="mt-2 space-y-1 text-xs text-slate-500">
+                  <p class="flex items-center gap-1.5"><i data-lucide="phone" class="w-3.5 h-3.5 text-slate-400"></i> ${escapeHtml(c.mobile || '—')}</p>
+                  <p class="flex items-center gap-1.5 truncate"><i data-lucide="mail" class="w-3.5 h-3.5 text-slate-400"></i> ${escapeHtml(c.email || '—')}</p>
+                </div>
+              </div>
+
+              <!-- Stats Pills -->
+              <div class="pt-2 flex flex-wrap gap-1.5 text-[11px]">
+                <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-medium">${uploadedCount}/${docs.length} Files Uploaded</span>
+                <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-medium">${partnerCount} Partners</span>
+                ${audits[0] ? `
+                  <span class="px-2.5 py-1 rounded-lg font-semibold ${audits[0].status === 'Done' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-800'}">
+                    ${escapeHtml(audits[0].year)} Audit: ${escapeHtml(audits[0].status)}
+                  </span>
+                ` : ''}
+              </div>
+            </div>
+
+            <div class="px-5 py-3 bg-slate-50 border-t border-slate-100 flex items-center justify-between gap-2">
+              ${cleanWa ? `
+                <a href="https://wa.me/${cleanWa}" target="_blank" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold inline-flex items-center gap-1.5 transition">
+                  <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+                  <span>WhatsApp</span>
+                </a>
+              ` : '<span></span>'}
+
+              <button onclick="openCompanyModal('${c.id}')" class="px-4 py-1.5 rounded-xl bg-qatar-700 hover:bg-qatar-800 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition">
+                <i data-lucide="folder-open" class="w-3.5 h-3.5"></i>
+                <span>Manage &amp; Print Docs</span>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    /**
+     * =========================================================================
+     * AUDIT TRACKER VIEW
+     * =========================================================================
+     */
+    function renderAuditView() {
+      const filter = document.getElementById('audit-filter-select')?.value || 'all';
+      const container = document.getElementById('full-audits-list');
+      const cards = [];
+
+      allCompanies.forEach(c => {
+        const audits = (c.audits || []).filter(a => filter === 'all' || a.status === filter);
+        if (audits.length) {
+          cards.push({ company: c, audits });
+        }
+      });
+
+      if (!cards.length) {
+        container.innerHTML = `<div class="col-span-full bg-white rounded-2xl p-10 text-center border border-slate-200 text-sm text-slate-500">No audit records match the selected filter.</div>`;
+        return;
+      }
+
+      container.innerHTML = cards.map(({ company, audits }) => `
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h3 class="font-bold text-slate-900 text-sm">${escapeHtml(company.company_name)}</h3>
+              <p class="text-xs text-slate-500">CR No: ${escapeHtml(company.cr_no)}</p>
+            </div>
+            <button onclick="openCompanyModal('${company.id}')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold">Edit Audits</button>
+          </div>
+          <div class="space-y-2">
+            ${audits.map(a => `
+              <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-100 text-xs">
+                <div>
+                  <span class="font-bold text-slate-800">Year ${escapeHtml(a.year)}</span>
+                  ${a.remark ? `<p class="text-slate-500 mt-0.5">${escapeHtml(a.remark)}</p>` : ''}
+                </div>
+                <span class="px-2.5 py-1 rounded-lg font-bold shrink-0 ${
+                  a.status === 'Done' ? 'bg-emerald-100 text-emerald-700' :
+                  a.status === 'In Progress' ? 'bg-sky-100 text-sky-700' : 'bg-red-100 text-red-700'
+                }">
+                  ${escapeHtml(a.status)}
+                </span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    /**
+     * =========================================================================
+     * COMPANY MODAL: ADD / EDIT, DYNAMIC PARTNER TABS & 500 KB UPLOAD
+     * =========================================================================
+     */
+    function openCompanyModal(companyId = null) {
+      const modal = document.getElementById('company-modal');
+      const deleteBtn = document.getElementById('delete-company-btn');
+
+      if (companyId) {
+        const company = allCompanies.find(c => c.id === companyId);
+        if (!company) return;
+
+        document.getElementById('modal-company-title').textContent = company.company_name;
+        document.getElementById('edit-company-id').value = company.id;
+        document.getElementById('field-company-name').value = company.company_name || '';
+        document.getElementById('field-cr-no').value = company.cr_no || '';
+        document.getElementById('field-mobile').value = company.mobile || '';
+        document.getElementById('field-whatsapp').value = company.whatsapp || '';
+        document.getElementById('field-email').value = company.email || '';
+
+        modalDocuments = JSON.parse(JSON.stringify(company.documents || []));
+        modalAudits = JSON.parse(JSON.stringify(company.audits || []));
+        deleteBtn.classList.remove('hidden');
+      } else {
+        document.getElementById('modal-company-title').textContent = 'Add New Qatar Company';
+        document.getElementById('edit-company-id').value = '';
+        document.getElementById('field-company-name').value = '';
+        document.getElementById('field-cr-no').value = '';
+        document.getElementById('field-mobile').value = '';
+        document.getElementById('field-whatsapp').value = '';
+        document.getElementById('field-email').value = '';
+
+        modalDocuments = DEFAULT_DOC_TEMPLATES.map((t, idx) => ({
+          ...t,
+          id: 'doc-' + Date.now() + '-' + idx
+        }));
+        modalAudits = [
+          { year: '2025', status: 'Pending', remark: '' },
+          { year: '2024', status: 'Done', remark: '' }
+        ];
+        deleteBtn.classList.add('hidden');
+      }
+
+      renderModalDocuments();
+      renderModalAudits();
+      modal.classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeCompanyModal() {
+      document.getElementById('company-modal').classList.add('hidden');
+    }
+
+    function addDocumentRow(category) {
+      const partnerCount = modalDocuments.filter(d => d.category === 'partner').length + 1;
+      const newDoc = category === 'partner'
+        ? { id: 'doc-' + Date.now(), category: 'partner', label: `Partner ${partnerCount}`, doc_type: 'QID', number: '', expiry_date: '', file_url: '', file_name: '', file_path: '' }
+        : { id: 'doc-' + Date.now(), category: 'other', label: 'Additional Document', doc_type: 'Other', number: '', expiry_date: '', file_url: '', file_name: '', file_path: '' };
+
+      modalDocuments.push(newDoc);
+      renderModalDocuments();
+      lucide.createIcons();
+      showToast(category === 'partner' ? `Added Partner ${partnerCount} tab` : 'Added custom document tab', 'info');
+    }
+
+    function removeDocumentRow(index) {
+      modalDocuments.splice(index, 1);
+      renderModalDocuments();
+      lucide.createIcons();
+    }
+
+    function updateModalDocField(index, field, value) {
+      if (modalDocuments[index]) {
+        modalDocuments[index][field] = value;
+        if (field === 'expiry_date') {
+          renderModalDocuments();
+          lucide.createIcons();
+        }
+      }
+    }
+
+    function renderModalDocuments() {
+      const container = document.getElementById('modal-documents-list');
+      container.innerHTML = modalDocuments.map((doc, idx) => {
+        const expInfo = getExpiryStatus(doc.expiry_date);
+        const isPartner = doc.category === 'partner';
+        const isCustomEditable = isPartner || doc.category === 'other';
+
+        let borderClass = 'border-slate-200 bg-white';
+        let badgeHtml = '';
+        if (expInfo.status === 'expired') {
+          borderClass = 'border-red-300 bg-red-50/30';
+          badgeHtml = `<span class="px-2 py-0.5 rounded-md bg-red-100 text-red-700 text-[11px] font-bold">${expInfo.label}</span>`;
+        } else if (expInfo.status === 'expiring') {
+          borderClass = 'border-amber-300 bg-amber-50/30';
+          badgeHtml = `<span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[11px] font-bold">${expInfo.label}</span>`;
+        } else if (expInfo.status === 'valid') {
+          badgeHtml = `<span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 text-[11px] font-semibold">${expInfo.label}</span>`;
+        }
+
+        return `
+          <div class="rounded-2xl p-4 border ${borderClass} shadow-2xs transition space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2 flex-1 min-w-[200px]">
+                <span class="w-7 h-7 rounded-lg ${isPartner ? 'bg-qatar-700 text-white' : 'bg-navy-900 text-white'} text-xs font-bold flex items-center justify-center shrink-0">
+                  ${idx + 1}
+                </span>
+                ${isCustomEditable ? `
+                  <input type="text" value="${escapeHtml(doc.label)}" onchange="updateModalDocField(${idx}, 'label', this.value)"
+                    placeholder="${isPartner ? 'Partner Full Name' : 'Document Title'}"
+                    class="font-bold text-sm text-slate-900 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 w-full max-w-xs focus:outline-none focus:border-qatar-700" />
+                ` : `
+                  <span class="font-bold text-sm text-slate-900">${escapeHtml(doc.label)}</span>
+                `}
+                ${badgeHtml}
+              </div>
+
+              ${isCustomEditable ? `
+                <button type="button" onclick="removeDocumentRow(${idx})" title="Remove Tab" class="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              ` : ''}
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
+              ${isPartner ? `
+                <div class="lg:col-span-2">
+                  <label class="block text-[11px] font-semibold text-slate-500 mb-1">ID Type</label>
+                  <select onchange="updateModalDocField(${idx}, 'doc_type', this.value)"
+                    class="w-full px-2.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:outline-none focus:border-qatar-700">
+                    <option value="QID" ${doc.doc_type === 'QID' ? 'selected' : ''}>QID (Qatar ID)</option>
+                    <option value="Passport" ${doc.doc_type === 'Passport' ? 'selected' : ''}>Passport</option>
+                  </select>
+                </div>
+              ` : ''}
+
+              <div class="${isPartner ? 'lg:col-span-3' : 'lg:col-span-4'}">
+                <label class="block text-[11px] font-semibold text-slate-500 mb-1">${isPartner ? (doc.doc_type + ' Number') : 'Document / Ref Number'}</label>
+                <input type="text" value="${escapeHtml(doc.number || '')}" onchange="updateModalDocField(${idx}, 'number', this.value)"
+                  placeholder="Enter number..."
+                  class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-qatar-700" />
+              </div>
+
+              <div class="${isPartner ? 'lg:col-span-3' : 'lg:col-span-3'}">
+                <label class="block text-[11px] font-semibold text-slate-500 mb-1">Expiry Date</label>
+                <input type="date" value="${escapeHtml(doc.expiry_date || '')}" onchange="updateModalDocField(${idx}, 'expiry_date', this.value)"
+                  class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-qatar-700" />
+              </div>
+
+              <!-- Upload / View / Download / Print Controls -->
+              <div class="${isPartner ? 'lg:col-span-4' : 'lg:col-span-5'} flex flex-wrap items-center gap-2">
+                <label class="cursor-pointer px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold inline-flex items-center gap-1.5 transition">
+                  <i data-lucide="upload" class="w-3.5 h-3.5 text-qatar-700"></i>
+                  <span>${doc.file_url ? 'Replace' : 'Upload PDF/JPG'}</span>
+                  <input type="file" accept=".pdf,.jpg,.jpeg,application/pdf,image/jpeg" class="hidden" onchange="handleDocumentFileUpload(event, ${idx})" />
+                </label>
+
+                ${doc.file_url ? `
+                  <button type="button" onclick="openPreviewModal(${idx})"
+                    class="px-3 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition">
+                    <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+                    <span>View / Print</span>
+                  </button>
+                  <a href="${doc.file_url}" download="${escapeHtml(doc.file_name || 'document')}" target="_blank"
+                    class="p-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 transition" title="Download File">
+                    <i data-lucide="download" class="w-4 h-4"></i>
+                  </a>
+                ` : `
+                  <span class="text-[11px] text-slate-400 truncate max-w-[140px]">${doc.file_name ? escapeHtml(doc.file_name) : 'No file (Max 500KB)'}</span>
+                `}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /**
+     * Strict 500 KB & PDF/JPG Validation + Cloud Upload
+     */
+    async function handleDocumentFileUpload(event, docIndex) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      // 1. Validate File Format (PDF, JPG, JPEG)
+      const allowedTypes = ['application/pdf', 'image/jpeg', 'image/jpg'];
+      const ext = file.name.split('.').pop().toLowerCase();
+      if (!allowedTypes.includes(file.type) && !['pdf', 'jpg', 'jpeg'].includes(ext)) {
+        showToast('Invalid format! Only PDF, JPG, and JPEG files are allowed.', 'error');
+        event.target.value = '';
+        return;
+      }
+
+      // 2. Validate Strict 500 KB Limit
+      if (file.size > MAX_FILE_SIZE_BYTES) {
+        const sizeKB = (file.size / 1024).toFixed(1);
+        showToast(`File too large (${sizeKB} KB)! Maximum allowed size is 500 KB.`, 'error');
+        event.target.value = '';
+        return;
+      }
+
+      showToast(`Uploading ${file.name} (${(file.size / 1024).toFixed(0)} KB)...`, 'info');
+
+      try {
+        if (isDemoMode) {
+          // Convert to Object URL / Data URL for instant local preview & print in Demo Mode
+          const reader = new FileReader();
+          reader.onload = function (e) {
+            modalDocuments[docIndex].file_url = e.target.result;
+            modalDocuments[docIndex].file_name = file.name;
+            modalDocuments[docIndex].file_type = file.type || (ext === 'pdf' ? 'application/pdf' : 'image/jpeg');
+            renderModalDocuments();
+            lucide.createIcons();
+            showToast('File attached in Demo Mode!', 'success');
+          };
+          reader.readAsDataURL(file);
+          return;
+        }
+
+        // Upload to Supabase Storage Bucket 'gkbs-docs'
+        const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+        const filePath = `companies/${Date.now()}_${safeName}`;
+
+        const { error: uploadError } = await supabaseClient.storage
+          .from(STORAGE_BUCKET)
+          .upload(filePath, file, { upsert: true });
+
+        if (uploadError) throw uploadError;
+
+        const { data: urlData } = supabaseClient.storage
+          .from(STORAGE_BUCKET)
+          .getPublicUrl(filePath);
+
+        modalDocuments[docIndex].file_path = filePath;
+        modalDocuments[docIndex].file_url = urlData.publicUrl;
+        modalDocuments[docIndex].file_name = file.name;
+        modalDocuments[docIndex].file_type = file.type || (ext === 'pdf' ? 'application/pdf' : 'image/jpeg');
+
+        renderModalDocuments();
+        lucide.createIcons();
+        showToast('Document uploaded to GKBS Cloud!', 'success');
+      } catch (err) {
+        console.error('Upload error:', err);
+        showToast('Upload failed: ' + err.message, 'error');
+      }
+    }
+
+    /**
+     * =========================================================================
+     * AUDIT ROWS INSIDE MODAL
+     * =========================================================================
+     */
+    function addAuditRow() {
+      const nextYear = String(new Date().getFullYear());
+      modalAudits.unshift({ year: nextYear, status: 'Pending', remark: '' });
+      renderModalAudits();
+      lucide.createIcons();
+    }
+
+    function removeAuditRow(index) {
+      modalAudits.splice(index, 1);
+      renderModalAudits();
+      lucide.createIcons();
+    }
+
+    function updateModalAuditField(index, field, value) {
+      if (modalAudits[index]) {
+        modalAudits[index][field] = value;
+      }
+    }
+
+    function renderModalAudits() {
+      const container = document.getElementById('modal-audits-list');
+      if (!modalAudits.length) {
+        container.innerHTML = `<p class="text-xs text-slate-400 italic">No yearly audit records added yet. Click "+ Add Audit Year".</p>`;
+        return;
+      }
+
+      container.innerHTML = modalAudits.map((a, idx) => `
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center bg-white p-3 rounded-xl border border-slate-200">
+          <div class="sm:col-span-2">
+            <input type="text" value="${escapeHtml(a.year)}" onchange="updateModalAuditField(${idx}, 'year', this.value)"
+              placeholder="Year (2025)" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-bold" />
+          </div>
+          <div class="sm:col-span-3">
+            <select onchange="updateModalAuditField(${idx}, 'status', this.value)"
+              class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-bold">
+              <option value="Pending" ${a.status === 'Pending' ? 'selected' : ''}>Pending</option>
+              <option value="In Progress" ${a.status === 'In Progress' ? 'selected' : ''}>In Progress</option>
+              <option value="Done" ${a.status === 'Done' ? 'selected' : ''}>Done</option>
+            </select>
+          </div>
+          <div class="sm:col-span-6">
+            <input type="text" value="${escapeHtml(a.remark || '')}" onchange="updateModalAuditField(${idx}, 'remark', this.value)"
+              placeholder="Audit remark (e.g. Submitted to Ministry / Awaiting bank statement)"
+              class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs" />
+          </div>
+          <div class="sm:col-span-1 text-right">
+            <button type="button" onclick="removeAuditRow(${idx})" class="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    /**
+     * =========================================================================
+     * SAVE & DELETE COMPANY RECORD
+     * =========================================================================
+     */
+    async function saveCompany() {
+      const id = document.getElementById('edit-company-id').value;
+      const companyName = document.getElementById('field-company-name').value.trim();
+      const crNo = document.getElementById('field-cr-no').value.trim();
+
+      if (!companyName || !crNo) {
+        showToast('Please enter both Company Name and CR Number.', 'error');
+        return;
+      }
+
+      const payload = {
+        company_name: companyName,
+        cr_no: crNo,
+        mobile: document.getElementById('field-mobile').value.trim(),
+        whatsapp: document.getElementById('field-whatsapp').value.trim(),
+        email: document.getElementById('field-email').value.trim(),
+        documents: modalDocuments,
+        audits: modalAudits
+      };
+
+      const saveBtn = document.getElementById('save-company-btn');
+      saveBtn.disabled = true;
+      saveBtn.innerHTML = '<span>Saving...</span>';
+
+      try {
+        if (isDemoMode) {
+          if (id) {
+            const idx = allCompanies.findIndex(c => c.id === id);
+            if (idx !== -1) allCompanies[idx] = { ...allCompanies[idx], ...payload };
+          } else {
+            allCompanies.unshift({ id: 'demo-' + Date.now(), ...payload, created_at: new Date().toISOString() });
+          }
+          localStorage.setItem('gkbs_demo_companies', JSON.stringify(allCompanies));
+          updateAllViews();
+          closeCompanyModal();
+          showToast('Company saved locally (Demo Mode)', 'success');
+          return;
+        }
+
+        if (id) {
+          const { error } = await supabaseClient.from('companies').update(payload).eq('id', id);
+          if (error) throw error;
+        } else {
+          const { error } = await supabaseClient.from('companies').insert([payload]);
+          if (error) throw error;
+        }
+
+        await fetchCompanies();
+        closeCompanyModal();
+        showToast('Company & documents saved to GKBS Cloud!', 'success');
+      } catch (err) {
+        console.error('Save error:', err);
+        showToast('Error saving company: ' + err.message, 'error');
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.innerHTML = '<i data-lucide="cloud-upload" class="w-4 h-4"></i><span>Save to GKBS Cloud</span>';
+        lucide.createIcons();
+      }
+    }
+
+    function confirmDeleteCurrentCompany() {
+      const id = document.getElementById('edit-company-id').value;
+      const name = document.getElementById('field-company-name').value;
+      if (!id) return;
+
+      showConfirmModal(
+        'Delete Company Profile?',
+        `Are you sure you want to permanently delete "${name}" and all its records from GKBS?`,
+        async () => {
+          try {
+            if (isDemoMode) {
+              allCompanies = allCompanies.filter(c => c.id !== id);
+              localStorage.setItem('gkbs_demo_companies', JSON.stringify(allCompanies));
+              updateAllViews();
+              closeCompanyModal();
+              showToast('Company deleted.', 'success');
+              return;
+            }
+
+            const { error } = await supabaseClient.from('companies').delete().eq('id', id);
+            if (error) throw error;
+            await fetchCompanies();
+            closeCompanyModal();
+            showToast('Company deleted from cloud.', 'success');
+          } catch (err) {
+            showToast('Delete failed: ' + err.message, 'error');
+          }
+        }
+      );
+    }
+
+    /**
+     * =========================================================================
+     * DOCUMENT PREVIEW & DIRECT CLOUD PRINT (PDF & JPG)
+     * =========================================================================
+     */
+    function openPreviewModal(docIndex) {
+      const doc = modalDocuments[docIndex];
+      if (!doc || !doc.file_url) return;
+
+      currentPreviewUrl = doc.file_url;
+      const isPdf = (doc.file_type || '').includes('pdf') || (doc.file_name || '').toLowerCase().endsWith('.pdf') || doc.file_url.startsWith('data:application/pdf');
+      currentPreviewType = isPdf ? 'pdf' : 'image';
+
+      document.getElementById('preview-doc-title').textContent = `${doc.label} (${doc.doc_type})`;
+      document.getElementById('preview-doc-subtitle').textContent = doc.file_name || 'GKBS Cloud Document';
+      const dlBtn = document.getElementById('preview-download-btn');
+      dlBtn.href = doc.file_url;
+      dlBtn.setAttribute('download', doc.file_name || 'GKBS_Document');
+
+      const body = document.getElementById('preview-body');
+      if (isPdf) {
+        body.innerHTML = `<iframe id="preview-frame" src="${doc.file_url}" class="w-full h-full rounded-xl border border-slate-300 bg-white"></iframe>`;
+      } else {
+        body.innerHTML = `<img id="preview-image" src="${doc.file_url}" alt="Document Preview" class="max-w-full max-h-full object-contain rounded-xl shadow-lg bg-white" />`;
+      }
+
+      document.getElementById('preview-modal').classList.remove('hidden');
+      document.getElementById('preview-modal').classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closePreviewModal() {
+      document.getElementById('preview-modal').classList.add('hidden');
+      document.getElementById('preview-modal').classList.remove('flex');
+      document.getElementById('preview-body').innerHTML = '';
+    }
+
+    function printCurrentPreview() {
+      if (!currentPreviewUrl) return;
+      const printWin = window.open('', '_blank', 'width=900,height=700');
+      if (!printWin) {
+        showToast('Please allow pop-ups to print directly.', 'error');
+        return;
+      }
+
+      if (currentPreviewType === 'pdf') {
+        printWin.location.href = currentPreviewUrl;
+      } else {
+        printWin.document.write(`
+          <html>
+            <head><title>GKBS Print Document</title></head>
+            <body style="margin:0;display:flex;justify-content:center;align-items:center;">
+              <img src="${currentPreviewUrl}" style="max-width:100%;height:auto;" onload="window.print();window.close();" />
+            </body>
+          </html>
+        `);
+        printWin.document.close();
+      }
+    }
+
+    /**
+     * =========================================================================
+     * NAVIGATION, MODALS & UTILITIES
+     * =========================================================================
+     */
+    function switchTab(tabName) {
+      const tabs = ['dashboard', 'companies', 'expiring', 'expired', 'audits'];
+      const titles = {
+        dashboard: ['Executive Dashboard', 'Real-time Qatar corporate expiry alerts, CR documents & audit status'],
+        companies: ['All Companies Directory', 'Search, filter & manage all 300+ Qatar company vaults'],
+        expiring: ['Expiring Soon (≤ 30 Days)', '1-month advance renewal notifications'],
+        expired: ['Expired Documents', 'Critical documents past expiry date'],
+        audits: ['Annual Audit Tracker', 'Financial audit status & remarks across years']
+      };
+
+      tabs.forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tabName);
+        const navBtn = document.getElementById(`nav-${t}`);
+        if (t === tabName) {
+          navBtn.className = 'nav-item w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-medium transition bg-qatar-700 text-white shadow-sm';
+        } else {
+          navBtn.className = 'nav-item w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white transition';
+        }
+      });
+
+      document.getElementById('page-title').textContent = titles[tabName][0];
+      document.getElementById('page-subtitle').textContent = titles[tabName][1];
+      toggleSidebar(false);
+    }
+
+    function toggleSidebar(open) {
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      if (open) {
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+    }
+
+    function openSetupModal() {
+      document.getElementById('setup-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeSetupModal() {
+      document.getElementById('setup-modal').classList.add('hidden');
+    }
+
+    function copySqlScript() {
+      const text = document.getElementById('supabase-sql-code').innerText;
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textarea);
+      showToast('Supabase SQL script copied to clipboard!', 'success');
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        success: 'bg-emerald-900 text-white border-emerald-700',
+        error: 'bg-red-900 text-white border-red-700',
+        info: 'bg-navy-900 text-white border-slate-700'
+      };
+      const icon = type === 'success' ? 'check-circle' : (type === 'error' ? 'alert-circle' : 'info');
+
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-2xl border shadow-xl text-xs font-semibold transition-all duration-300 ${colors[type] || colors.info}`;
+      toast.innerHTML = `<i data-lucide="${icon}" class="w-4 h-4 shrink-0"></i><span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+      lucide.createIcons();
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+      }, 3800);
+    }
+
+    function showConfirmModal(title, message, onConfirm) {
+      const modal = document.getElementById('confirm-modal');
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      const okBtn = document.getElementById('confirm-ok-btn');
+      const cancelBtn = document.getElementById('confirm-cancel-btn');
+
+      const cleanup = () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      };
+
+      cancelBtn.onclick = cleanup;
+      okBtn.onclick = () => {
+        cleanup();
+        onConfirm();
+      };
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+  </script>
+</body>
+</html>
