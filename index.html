@@ -981,11 +981,22 @@ notify pgrst, 'reload schema';</pre>
     }
 
     function getExpiryStatus(expiryDateStr) {
-      if (!expiryDateStr) return { status: 'none', days: null, label: 'No Expiry Set' };
+      if (!expiryDateStr || !/^\d{4}-\d{2}-\d{2}$/.test(expiryDateStr)) {
+        return { status: 'none', days: null, label: 'No Expiry Set' };
+      }
+
+      const yearNum = parseInt(expiryDateStr.slice(0, 4), 10);
+      if (yearNum < 1000) {
+        return { status: 'none', days: null, label: 'Enter 4-digit year' };
+      }
 
       const today = new Date();
       today.setHours(0, 0, 0, 0);
       const exp = new Date(expiryDateStr + 'T00:00:00');
+      if (isNaN(exp.getTime())) {
+        return { status: 'none', days: null, label: 'No Expiry Set' };
+      }
+
       const diffMs = exp - today;
       const days = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
 
@@ -1690,37 +1701,63 @@ notify pgrst, 'reload schema';</pre>
       lucide.createIcons();
     }
 
+    function getDocCardStyleAndBadge(doc) {
+      const expInfo = getExpiryStatus(doc.expiry_date);
+      let borderClass = 'border-slate-200 bg-white';
+      let badgeHtml = '';
+
+      if (expInfo.status === 'expired') {
+        borderClass = 'border-red-300 bg-red-50/30';
+        badgeHtml = `<span class="px-2 py-0.5 rounded-md bg-red-100 text-red-700 text-[11px] font-bold">${expInfo.label}</span>`;
+      } else if (expInfo.status === 'expiring') {
+        borderClass = 'border-amber-300 bg-amber-50/30';
+        badgeHtml = `<span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[11px] font-bold">${expInfo.label}</span>`;
+      } else if (expInfo.status === 'valid') {
+        badgeHtml = `<span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 text-[11px] font-semibold">${expInfo.label}</span>`;
+      }
+
+      return { borderClass, badgeHtml };
+    }
+
+    function updateDocRowVisuals(index) {
+      const doc = modalDocuments[index];
+      if (!doc) return;
+      const { borderClass, badgeHtml } = getDocCardStyleAndBadge(doc);
+
+      const cardEl = document.getElementById(`doc-card-${index}`);
+      if (cardEl) {
+        cardEl.className = `rounded-2xl p-4 border ${borderClass} shadow-2xs transition space-y-3`;
+      }
+
+      const badgeEl = document.getElementById(`doc-badge-${index}`);
+      if (badgeEl) {
+        badgeEl.innerHTML = badgeHtml;
+      }
+
+      const numLabelEl = document.getElementById(`doc-num-label-${index}`);
+      if (numLabelEl && doc.category === 'partner') {
+        numLabelEl.textContent = `${doc.doc_type} Number`;
+      }
+    }
+
     function updateModalDocField(index, field, value) {
-      if (modalDocuments[index]) {
-        modalDocuments[index][field] = value;
-        if (field === 'expiry_date' || field === 'doc_type') {
-          renderModalDocuments();
-          lucide.createIcons();
-        }
+      if (!modalDocuments[index]) return;
+      modalDocuments[index][field] = value;
+
+      if (field === 'expiry_date' || field === 'doc_type') {
+        updateDocRowVisuals(index);
       }
     }
 
     function renderModalDocuments() {
       const container = document.getElementById('modal-documents-list');
       container.innerHTML = modalDocuments.map((doc, idx) => {
-        const expInfo = getExpiryStatus(doc.expiry_date);
         const isPartner = doc.category === 'partner';
         const isCustomEditable = isPartner || doc.category === 'other';
-
-        let borderClass = 'border-slate-200 bg-white';
-        let badgeHtml = '';
-        if (expInfo.status === 'expired') {
-          borderClass = 'border-red-300 bg-red-50/30';
-          badgeHtml = `<span class="px-2 py-0.5 rounded-md bg-red-100 text-red-700 text-[11px] font-bold">${expInfo.label}</span>`;
-        } else if (expInfo.status === 'expiring') {
-          borderClass = 'border-amber-300 bg-amber-50/30';
-          badgeHtml = `<span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[11px] font-bold">${expInfo.label}</span>`;
-        } else if (expInfo.status === 'valid') {
-          badgeHtml = `<span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 text-[11px] font-semibold">${expInfo.label}</span>`;
-        }
+        const { borderClass, badgeHtml } = getDocCardStyleAndBadge(doc);
 
         return `
-          <div class="rounded-2xl p-4 border ${borderClass} shadow-2xs transition space-y-3">
+          <div id="doc-card-${idx}" class="rounded-2xl p-4 border ${borderClass} shadow-2xs transition space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2 flex-1 min-w-[200px]">
                 <span class="w-7 h-7 rounded-lg ${isPartner ? 'bg-qatar-700 text-white' : 'bg-navy-900 text-white'} text-xs font-bold flex items-center justify-center shrink-0">
@@ -1733,7 +1770,7 @@ notify pgrst, 'reload schema';</pre>
                 ` : `
                   <span class="font-bold text-sm text-slate-900">${escapeHtml(doc.label)}</span>
                 `}
-                ${badgeHtml}
+                <span id="doc-badge-${idx}">${badgeHtml}</span>
               </div>
 
               ${isCustomEditable ? `
@@ -1773,7 +1810,7 @@ notify pgrst, 'reload schema';</pre>
               ` : ''}
 
               <div class="${isPartner ? 'lg:col-span-3' : 'lg:col-span-4'}">
-                <label class="block text-[11px] font-semibold text-slate-500 mb-1">${isPartner ? (doc.doc_type + ' Number') : 'Document / Ref Number'}</label>
+                <label id="doc-num-label-${idx}" class="block text-[11px] font-semibold text-slate-500 mb-1">${isPartner ? (doc.doc_type + ' Number') : 'Document / Ref Number'}</label>
                 <input type="text" value="${escapeHtml(doc.number || '')}" onchange="updateModalDocField(${idx}, 'number', this.value)"
                   placeholder="Enter number..."
                   class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-qatar-700" />
@@ -1781,7 +1818,9 @@ notify pgrst, 'reload schema';</pre>
 
               <div class="${isPartner ? 'lg:col-span-3' : 'lg:col-span-3'}">
                 <label class="block text-[11px] font-semibold text-slate-500 mb-1">Expiry Date</label>
-                <input type="date" value="${escapeHtml(doc.expiry_date || '')}" onchange="updateModalDocField(${idx}, 'expiry_date', this.value)"
+                <input type="date" min="1900-01-01" max="2199-12-31" value="${escapeHtml(doc.expiry_date || '')}"
+                  oninput="updateModalDocField(${idx}, 'expiry_date', this.value)"
+                  onchange="updateModalDocField(${idx}, 'expiry_date', this.value)"
                   class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-qatar-700" />
               </div>
 
